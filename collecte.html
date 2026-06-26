@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANANDA — Comptabilité Collecte</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+:root{
+  --blue:#1455B8;--blue-deep:#0E3F8C;--red:#EE2722;--orange:#F5B344;
+  --ink:#16181D;--ink-soft:#3a3f4a;--muted:#6b7280;--line:#e7e9ee;
+  --line-soft:#eef1f5;--bg:#f4f6f9;--card:#ffffff;
+  --ok:#1E9E5A;--warn:#E8A317;--danger:#D84343;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+  --radius:14px;--sidebar:232px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Archivo',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit}
+.mono{font-family:'Space Mono',monospace}
+.hide{display:none!important}
+.row{display:flex}.col{display:flex;flex-direction:column}
+.between{justify-content:space-between}.center{align-items:center}
+.gap8{gap:8px}.gap12{gap:12px}.gap16{gap:16px}.gap24{gap:24px}.grow{flex:1}
+
+/* pill */
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700}
+.pill.green{background:#e7f6ee;color:var(--ok)}.pill.red{background:#fdeaea;color:var(--danger)}
+.pill.amber{background:#fdf3e0;color:#b5790a}.pill.blue{background:#e8f0fc;color:var(--blue)}
+.pill.gray{background:#eef0f3;color:#5b6270}
+
+/* shell */
+.shell{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}
+.sidebar{background:var(--ink);color:#c7ccd6;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand .mark{width:32px;height:32px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.brand .mark img{width:28px;height:28px;object-fit:contain}
+.brand .name{color:#fff;font-weight:800;font-size:14px}.brand .name b{color:var(--orange)}
+.brand .sub{font-size:10px;color:#8a92a1;font-family:'Space Mono',monospace;letter-spacing:.08em}
+.nav{padding:10px 8px;overflow-y:auto;flex:1}
+.nav .grp{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#6c7484;font-family:'Space Mono',monospace;padding:12px 10px 5px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#c2c8d2;font-weight:500;font-size:13px;margin-bottom:2px;cursor:pointer;text-decoration:none}
+.nav a svg{width:17px;height:17px;flex:none;opacity:.8}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a.active{background:var(--blue);color:#fff}
+.nav a.active svg{opacity:1}
+.side-foot{padding:12px 14px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#8a92a1}
+
+/* main */
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{height:58px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;position:sticky;top:0;z-index:20}
+.topbar h1{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.topbar .crumb{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace}
+.content{padding:24px;flex:1}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:10px;font-weight:700;font-size:13px;transition:.12s;cursor:pointer}
+.btn svg{width:15px;height:15px}
+.btn-primary{background:var(--blue);color:#fff;border:none}.btn-primary:hover{background:var(--blue-deep)}
+.btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn-ghost:hover{background:var(--bg)}
+.btn-danger{background:var(--danger);color:#fff;border:none}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-pad{padding:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line-soft)}
+.card-head h3{font-size:14px;font-weight:700}
+.card-head .sub{font-size:12px;color:var(--muted)}
+
+/* page head */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.page-head .htitle{font-size:22px;font-weight:900;letter-spacing:-.02em}
+.page-head .hsub{color:var(--muted);font-size:13px;margin-top:2px}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi{padding:16px 18px}
+.kpi .klabel{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.kpi .kval{font-size:22px;font-weight:900;font-family:'Space Mono',monospace;letter-spacing:-.02em}
+.kpi .ksub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.kpi .kdot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+
+/* grid */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+
+/* table */
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;padding:10px 16px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+td{padding:10px 16px;border-bottom:1px solid var(--line-soft);font-size:13px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbfd}
+th.r,td.r{text-align:right}
+.tfoot td{font-weight:800;background:#fafbfd;border-top:2px solid var(--line)}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(22,24,29,.45);z-index:100;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal{background:var(--card);border-radius:18px;width:540px;max-width:95vw;max-height:90vh;overflow:auto;box-shadow:0 24px 80px rgba(0,0,0,.22)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line-soft)}
+.modal-head h3{font-size:16px;font-weight:800}
+.modal-body{padding:20px 22px}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--line-soft);display:flex;gap:10px;justify-content:flex-end}
+
+/* form */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;color:var(--ink-soft)}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13.5px;outline:none;transition:.12s;background:var(--card)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(20,85,184,.12)}
+.field .hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* month selector */
+.month-bar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:20px}
+.month-bar label{font-size:12px;font-weight:700;color:var(--muted)}
+.month-bar select{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;outline:none;background:var(--bg)}
+
+/* alert banner */
+.alert{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;margin-bottom:14px}
+.alert.warn{background:#fdf3e0;color:#8a5c00;border:1px solid #f5cc7a}
+.alert.danger{background:#fdeaea;color:#8a1010;border:1px solid #f0a0a0}
+
+/* empty state */
+.empty{text-align:center;padding:48px 24px;color:var(--muted)}
+.empty svg{width:40px;height:40px;margin-bottom:12px;opacity:.35}
+.empty p{font-size:14px}
+
+/* progress bar */
+.prog{height:7px;background:var(--line-soft);border-radius:999px;overflow:hidden}
+.prog span{display:block;height:100%;border-radius:999px;transition:.3s}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   SUPABASE + LOCAL CACHE
+   ============================================================ */
+const SB_URL  = 'https://boshlqapqxhbxmihvpoj.supabase.co';
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvc2hscWFwcXhoYnhtaWh2cG9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI0ODMxNDEsImV4cCI6MjA5ODA1OTE0MX0._UDeCPknsA5W_PESPlFi2v-CYIyaGwxGo4gmh652PXc';
+const sb = supabase.createClient(SB_URL, SB_ANON);
+
+let SB_OK = false; // connection status shown in sidebar
+
+/* localStorage fallback */
+const KEYS = {
+  params:'ananda_params', drivers:'ananda_drivers', vehicles:'ananda_vehicles',
+  daily:'ananda_daily', expenses:'ananda_expenses', clients:'ananda_clients',
+  suppliers:'ananda_suppliers', salaries:'ananda_salaries', payments:'ananda_payments',
+};
+function lsLoad(k){try{return JSON.parse(localStorage.getItem(k))||null}catch{return null}}
+function lsSave(k,v){localStorage.setItem(k,JSON.stringify(v))}
+/* legacy compat */
+function load(k){return lsLoad(k)}
+function save(k,v){lsSave(k,v)}
+
+/* push one key to Supabase (fire-and-forget) */
+async function sbPush(key, value){
+  try{
+    const {error} = await sb.from('ananda_data').upsert({key, value},{onConflict:'key'});
+    if(!error && !SB_OK){ SB_OK=true; updateDbDot(); }
+  }catch(e){ console.warn('sbPush error',e); }
+}
+
+/* update the sidebar dot without full re-render */
+function updateDbDot(){
+  const dot = document.getElementById('db-dot');
+  if(dot){ dot.style.background = SB_OK ? 'var(--ok)' : 'var(--warn)'; dot.title = SB_OK ? 'Supabase connecté' : 'Mode local'; }
+}
+
+const TARIFS = {'Camions bennes (Ananda)':15000,'Camions bennes (Location)':15000,'Porte-à-porte':12000,'Tricycles / Doumassessé':8000};
+const CATEGORIES_DEP = ['Salaires','Entretien','Pneus / pièces','Téléphone','Loyer','Électricité / eau','Administration','Taxes / impôts','Divers'];
+const MODES_PAI = ['Espèces','Virement','Mobile Money','Chèque','Crédit'];
+const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+/* seed defaults */
+function seedDrivers(){
+  return [
+    {id:'d1',name:'EDMOND',tg:'0514 BR',cat:'Camions bennes (Ananda)',type:'Camion benne',active:true,comm:10},
+    {id:'d2',name:'DJIDAM',tg:'0512 BR',cat:'Camions bennes (Ananda)',type:'Camion benne',active:true,comm:10},
+    {id:'d3',name:'KERIME',tg:'5201 BN',cat:'Camions bennes (Ananda)',type:'Camion benne',active:true,comm:10},
+    {id:'d4',name:'OGOULADJA',tg:'0480 BL',cat:'Camions bennes (Ananda)',type:'Camion benne',active:true,comm:10},
+    {id:'d5',name:'CHARLES',tg:'5977 BS',cat:'Camions bennes (Ananda)',type:'Camion benne',active:true,comm:10},
+    {id:'d6',name:'DJIERE',tg:'0481 BL',cat:'Camions bennes (Ananda)',type:'Camion benne',active:true,comm:10},
+    {id:'d7',name:'GBEBE',tg:'2371 AR',cat:'Camions bennes (Ananda)',type:'Camion benne',active:true,comm:10},
+    {id:'d8',name:'KASSEGNE',tg:'7628 BC',cat:'Camions bennes (Ananda)',type:'Camion benne',active:true,comm:10},
+    {id:'d9',name:'TCHANA',tg:'2135 BI',cat:'Camions bennes (Ananda)',type:'Camion benne',active:true,comm:10},
+    {id:'d10',name:"D'ALMEIDA",tg:'2293 BS',cat:'Camions bennes (Ananda)',type:'Camion benne',active:true,comm:10},
+    {id:'d11',name:'DJAMONGOU',tg:'8674 BI',cat:'Camions bennes (Ananda)',type:'Camion benne',active:true,comm:10},
+    {id:'d12',name:'MAWUCHI',tg:'3041 AS',cat:'Camions bennes (Location)',type:'Camion benne',active:true,comm:10},
+    {id:'d13',name:'GAZOZO',tg:'6076 AN',cat:'Camions bennes (Location)',type:'Camion benne',active:true,comm:10},
+    {id:'d14',name:'KARIM',tg:'2732 AM',cat:'Camions bennes (Location)',type:'Camion benne',active:true,comm:10},
+    {id:'d15',name:'SOLOME',tg:'5706 BH',cat:'Camions bennes (Location)',type:'Camion benne',active:true,comm:10},
+    {id:'d16',name:'AYITEVI',tg:'6879 AX',cat:'Camions bennes (Location)',type:'Camion benne',active:true,comm:10},
+    {id:'d17',name:'KAMATCHALO',tg:'1238 AO',cat:'Camions bennes (Location)',type:'Camion benne',active:true,comm:10},
+    {id:'d18',name:'SAKPONOU',tg:'4174 BP',cat:'Camions bennes (Location)',type:'Camion benne',active:true,comm:10},
+    {id:'d19',name:'EYAYI',tg:'6545 AK',cat:'Camions bennes (Location)',type:'Camion benne',active:true,comm:10},
+    {id:'d20',name:'AMOUZOU',tg:'7497 BA',cat:'Camions bennes (Location)',type:'Camion benne',active:true,comm:10},
+    {id:'d21',name:'KPAKPO',tg:'8632 BN',cat:'Porte-à-porte',type:'Porte-à-porte',active:true,comm:10},
+    {id:'d22',name:'ASSIMA',tg:'0757 BP',cat:'Porte-à-porte',type:'Porte-à-porte',active:true,comm:10},
+    {id:'d23',name:'TENGUE',tg:'7060 BA',cat:'Porte-à-porte',type:'Porte-à-porte',active:true,comm:10},
+    {id:'d24',name:'KOUAMA',tg:'2376 AR',cat:'Porte-à-porte',type:'Porte-à-porte',active:true,comm:10},
+    {id:'d25',name:'ABODJI Valentin',tg:'',cat:'Tricycles / Doumassessé',type:'Tricycle',active:true,comm:10},
+    {id:'d26',name:'AHOLOU Komi',tg:'',cat:'Tricycles / Doumassessé',type:'Tricycle',active:true,comm:10},
+    {id:'d27',name:'ABODJI Christian',tg:'',cat:'Tricycles / Doumassessé',type:'Tricycle',active:true,comm:10},
+  ];
+}
+
+function seedVehicles(drivers){
+  return drivers.map(d=>({
+    id:'v_'+d.id, tg:d.tg, type:d.type, cat:d.cat, driver:d.name,
+    visiteExp:'', assurExp:'', misEnService:'', notes:'', alertDays:30
+  }));
+}
+
+function seedParams(){
+  return {ouverture:0, mois:new Date().getMonth()+1, annee:new Date().getFullYear()};
+}
+
+/* DB — populated by initApp() */
+let DB = {
+  params: lsLoad(KEYS.params) || seedParams(),
+  drivers: lsLoad(KEYS.drivers) || seedDrivers(),
+  vehicles: lsLoad(KEYS.vehicles) || null,
+  daily: lsLoad(KEYS.daily) || [],
+  expenses: lsLoad(KEYS.expenses) || [],
+  clients: lsLoad(KEYS.clients) || [],
+  suppliers: lsLoad(KEYS.suppliers) || [],
+  salaries: lsLoad(KEYS.salaries) || [],
+  payments: lsLoad(KEYS.payments) || [],
+};
+if(!DB.vehicles){ DB.vehicles=seedVehicles(DB.drivers); lsSave(KEYS.vehicles,DB.vehicles); }
+
+function saveAll(){
+  Object.keys(KEYS).forEach(k=>lsSave(KEYS[k],DB[k]));
+  /* sync everything to Supabase */
+  const map={params:DB.params,drivers:DB.drivers,vehicles:DB.vehicles,daily:DB.daily,expenses:DB.expenses,clients:DB.clients,suppliers:DB.suppliers,payments:DB.payments};
+  Object.entries(map).forEach(([k,v])=>sbPush(k,v));
+}
+
+/* load one key from Supabase, fall back to current DB value */
+async function sbLoad(key, fallback){
+  try{
+    const {data,error} = await sb.from('ananda_data').select('value').eq('key',key).single();
+    if(!error && data?.value != null) return data.value;
+  }catch(e){}
+  return fallback;
+}
+
+async function initApp(){
+  /* show spinner */
+  document.getElementById('app').innerHTML=`<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Archivo',sans-serif;color:#6b7280"><div style="text-align:center"><div style="width:36px;height:36px;border:3px solid #e7e9ee;border-top-color:#1455B8;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 14px"></div>Connexion à la base de données…</div></div><style>@keyframes spin{to{transform:rotate(360deg)}}</style>`;
+  try{
+    /* fetch all in parallel */
+    const keys=['params','drivers','vehicles','daily','expenses','clients','suppliers','payments'];
+    const results = await Promise.all(keys.map(k=>sbLoad(k,null)));
+    const [params,drivers,vehicles,daily,expenses,clients,suppliers,payments]=results;
+    if(params)  { DB.params   =params;   lsSave(KEYS.params,params); }
+    if(drivers && drivers.length) { DB.drivers  =drivers;  lsSave(KEYS.drivers,drivers); }
+    if(vehicles && vehicles.length){ DB.vehicles =vehicles; lsSave(KEYS.vehicles,vehicles); }
+    if(daily)    { DB.daily    =daily;    lsSave(KEYS.daily,daily); }
+    if(expenses) { DB.expenses =expenses; lsSave(KEYS.expenses,expenses); }
+    if(clients)  { DB.clients  =clients;  lsSave(KEYS.clients,clients); }
+    if(suppliers){ DB.suppliers=suppliers;lsSave(KEYS.suppliers,suppliers); }
+    if(payments) { DB.payments =payments; lsSave(KEYS.payments,payments); }
+    SB_OK=true;
+  }catch(e){
+    console.warn('Supabase unavailable, using localStorage cache',e);
+    SB_OK=false;
+  }
+  render();
+}
+
+/* helpers */
+const FMT = new Intl.NumberFormat('fr-FR');
+function money(v){return FMT.format(Math.round(v||0))+' FCFA'}
+function moneyN(v){
+  const n=Math.round(v||0);
+  if(n<0) return '<span style="color:var(--danger)">−'+FMT.format(-n)+' FCFA</span>';
+  return '<span style="color:var(--ok)">+'+FMT.format(n)+' FCFA</span>';
+}
+function uid(){return '_'+Math.random().toString(36).slice(2,9)}
+function clsMois(y,m){return y*100+m}
+function fmt(v){return FMT.format(Math.round(v||0))}
+
+/* calc daily row */
+function calcRow(r){
+  const d = DB.drivers.find(x=>x.name===r.chauffeur)||{};
+  const tarif = TARIFS[d.cat||r.cat]||0;
+  const ca = (r.tonnage||0)*tarif;
+  const comm = ca*(d.comm||10)/100;
+  const charges = (r.gasoil||0)+(r.super_||0)+(r.autres||0);
+  const net = ca - comm - charges;
+  return {...r, tarif, ca, comm, charges, net, tg:d.tg||r.tg||'', cat:d.cat||r.cat||''};
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+let PAGE = 'dashboard';
+function nav(p){PAGE=p;render()}
+
+function render(){
+  document.getElementById('app').innerHTML = shell();
+  document.querySelectorAll('.nav a').forEach(a=>{
+    if(a.dataset.p===PAGE) a.classList.add('active');
+  });
+}
+
+function shell(){
+  const pages = {
+    dashboard: pageDashboard,
+    daily: pageDaily,
+    expenses: pageExpenses,
+    clients: pageClients,
+    suppliers: pageSuppliers,
+    payroll: pagePayroll,
+    fleet: pageFleet,
+    params: pageParams,
+  };
+  const content = (pages[PAGE]||pageDashboard)();
+  return `
+  <div class="shell">
+    ${sidebar()}
+    <div class="main">
+      <div class="topbar">
+        <h1>${topbarTitle()}</h1>
+      </div>
+      <div class="content">${content}</div>
+    </div>
+  </div>`;
+}
+
+function topbarTitle(){
+  const T={dashboard:'Tableau de bord',daily:'Saisie quotidienne',expenses:'Dépenses journalières',clients:'Comptes clients (AR)',suppliers:'Comptes fournisseurs (AP)',payroll:'Paie & commissions',fleet:'Parc camions',params:'Paramètres'};
+  return T[PAGE]||'';
+}
+
+const ICO = {
+  dash:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
+  pencil:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  expense:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+  users:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  truck:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+  invoice:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
+  payroll:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
+  settings:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  plus:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  close:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  trash:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>`,
+  warn:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+};
+
+function sidebar(){
+  const link=(p,ico,label)=>`<a data-p="${p}" onclick="nav('${p}')">${ico}${label}</a>`;
+  return `<div class="sidebar">
+    <div class="brand">
+      <div class="mark"><img src="logo.png" alt="A"></div>
+      <div><div class="name">ANANDA <b>Collecte</b></div><div class="sub">COMPTABILITÉ</div></div>
+    </div>
+    <nav class="nav">
+      <div class="grp">Exploitation</div>
+      ${link('dashboard',ICO.dash,'Tableau de bord')}
+      ${link('daily',ICO.pencil,'Saisie quotidienne')}
+      ${link('expenses',ICO.expense,'Dépenses journalières')}
+      <div class="grp">Finance</div>
+      ${link('clients',ICO.invoice,'Clients (AR)')}
+      ${link('suppliers',ICO.invoice,'Fournisseurs (AP)')}
+      ${link('payroll',ICO.payroll,'Paie & commissions')}
+      <div class="grp">Référentiels</div>
+      ${link('fleet',ICO.truck,'Parc camions')}
+      ${link('params',ICO.settings,'Paramètres')}
+    </nav>
+    <div class="side-foot" style="display:flex;align-items:center;gap:8px">
+      <span id="db-dot" title="${SB_OK?'Supabase connecté':'Mode local'}" style="width:8px;height:8px;border-radius:50%;flex:none;background:${SB_OK?'var(--ok)':'var(--warn)'}"></span>
+      <span style="font-size:11px">${SB_OK?'Supabase connecté':'Mode local'}</span>
+    </div>
+  </div>`;
+}
+
+/* month selector component */
+function monthBar(m,y,onchange){
+  return `<div class="month-bar">
+    <label>Mois</label>
+    <select onchange="setMonth(this.value,'m')">${MONTHS.map((n,i)=>`<option value="${i+1}" ${m==i+1?'selected':''}>${n}</option>`).join('')}</select>
+    <label>Année</label>
+    <select onchange="setMonth(this.value,'y')">${[2024,2025,2026,2027].map(a=>`<option ${y==a?'selected':''}>${a}</option>`).join('')}</select>
+  </div>`;
+}
+function setMonth(v,t){DB.params[t==='m'?'mois':'annee']=+v;lsSave(KEYS.params,DB.params);sbPush('params',DB.params);render()}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function pageDashboard(){
+  const m=DB.params.mois, y=DB.params.annee, key=clsMois(y,m);
+  const rows = DB.daily.filter(r=>r.cleMois===key).map(calcRow);
+  const exps = DB.expenses.filter(e=>e.cleMois===key);
+  const cls  = DB.clients.filter(c=>c.cleMois===key);
+  const sups = DB.suppliers.filter(s=>s.cleMois===key);
+
+  const ca    = rows.reduce((s,r)=>s+r.ca,0);
+  const comm  = rows.reduce((s,r)=>s+r.comm,0);
+  const chDir = rows.reduce((s,r)=>s+r.charges,0);
+  const depAdm= exps.reduce((s,e)=>s+(e.montant||0),0);
+  const net   = ca - comm - chDir - depAdm;
+  const tonne = rows.reduce((s,r)=>s+(r.tonnage||0),0);
+  const bords = rows.reduce((s,r)=>s+(r.bords||0),0);
+
+  const enc   = cls.reduce((s,c)=>s+(c.encaisse||0),0);
+  const paid  = sups.reduce((s,s2)=>s+(s2.paye||0),0);
+  const crOpen= cls.filter(c=>c.solde>0).reduce((s,c)=>s+(c.solde||0),0);
+  const apOpen= sups.filter(s=>s.solde>0).reduce((s,s2)=>s+(s2.solde||0),0);
+
+  /* by category */
+  const cats = {};
+  rows.forEach(r=>{
+    if(!cats[r.cat]) cats[r.cat]={tonne:0,ca:0,comm:0,charges:0,net:0};
+    const c=cats[r.cat]; c.tonne+=r.tonnage||0; c.ca+=r.ca; c.comm+=r.comm; c.charges+=r.charges; c.net+=r.net;
+  });
+
+  /* alerts: fleet */
+  const today=new Date(); const nowMs=today.getTime();
+  const alerts = DB.vehicles.filter(v=>{
+    if(!v.assurExp) return false;
+    const d=new Date(v.assurExp); return (d-nowMs)<30*86400000;
+  });
+
+  return `
+  ${monthBar(m,y)}
+  <div class="kpis">
+    <div class="card kpi"><div class="klabel">Chiffre d'affaires brut</div><div class="kval mono">${fmt(ca)}</div><div class="ksub">FCFA · ${fmt(tonne)} t · ${fmt(bords)} bords</div></div>
+    <div class="card kpi"><div class="klabel">Commissions chauffeurs</div><div class="kval mono" style="color:var(--danger)">−${fmt(comm)}</div><div class="ksub">FCFA · 10% du CA</div></div>
+    <div class="card kpi"><div class="klabel">Charges directes</div><div class="kval mono" style="color:var(--warn)">−${fmt(chDir+depAdm)}</div><div class="ksub">Gasoil + admin + divers</div></div>
+    <div class="card kpi"><div class="klabel">Résultat net</div><div class="kval mono" style="color:${net>=0?'var(--ok)':'var(--danger)'}">${net>=0?'+':''}${fmt(net)}</div><div class="ksub">FCFA · marge ${ca?Math.round(net/ca*100):0}%</div></div>
+  </div>
+
+  ${alerts.length?`<div class="alert warn">${ICO.warn} ${alerts.length} véhicule(s) avec assurance expirant dans 30 jours — <a onclick="nav('fleet')" style="cursor:pointer;text-decoration:underline">voir le parc</a></div>`:''}
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-head"><h3>Par catégorie — ${MONTHS[m-1]} ${y}</h3></div>
+      <table>
+        <thead><tr><th>Activité</th><th class="r">Tonnage</th><th class="r">CA brut</th><th class="r">Commission</th><th class="r">Résultat net</th></tr></thead>
+        <tbody>
+        ${Object.entries(cats).map(([cat,c])=>`<tr>
+          <td><b>${cat}</b></td>
+          <td class="r mono">${fmt(c.tonne)} t</td>
+          <td class="r mono">${fmt(c.ca)}</td>
+          <td class="r mono" style="color:var(--danger)">−${fmt(c.comm)}</td>
+          <td class="r mono" style="color:${c.net>=0?'var(--ok)':'var(--danger)'}">${c.net>=0?'+':''}${fmt(c.net)}</td>
+        </tr>`).join('')}
+        ${Object.keys(cats).length===0?`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">Aucune saisie pour ce mois</td></tr>`:''}
+        ${Object.keys(cats).length>0?`<tr class="tfoot"><td>TOTAL</td><td class="r mono">${fmt(tonne)} t</td><td class="r mono">${fmt(ca)}</td><td class="r mono" style="color:var(--danger)">−${fmt(comm)}</td><td class="r mono" style="color:${net>=0?'var(--ok)':'var(--danger)'}">${net>=0?'+':''}${fmt(net)}</td></tr>`:''}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Trésorerie mensuelle</h3></div>
+      <div class="card-pad">
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:13.5px">
+          <span style="color:var(--muted)">Trésorerie d'ouverture</span><span class="mono r">${fmt(DB.params.ouverture)}</span>
+          <span style="color:var(--muted)">Encaissements clients</span><span class="mono r" style="color:var(--ok)">+${fmt(enc)}</span>
+          <span style="color:var(--muted)">Paiements fournisseurs</span><span class="mono r" style="color:var(--danger)">−${fmt(paid)}</span>
+          <span style="color:var(--muted)">Dépenses journalières</span><span class="mono r" style="color:var(--danger)">−${fmt(depAdm)}</span>
+          <hr style="grid-column:1/-1;border:none;border-top:1px solid var(--line-soft)">
+          <b>Flux net</b><b class="mono r" style="color:${enc-paid-depAdm>=0?'var(--ok)':'var(--danger)'}">${enc-paid-depAdm>=0?'+':''}${fmt(enc-paid-depAdm)}</b>
+          <b>Trésorerie de clôture</b><b class="mono r">${fmt(DB.params.ouverture+enc-paid-depAdm)}</b>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--line-soft);margin:14px 0">
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:13.5px">
+          <span style="color:var(--muted)">Créances clients ouvertes</span><span class="mono r" style="color:var(--warn)">${fmt(crOpen)}</span>
+          <span style="color:var(--muted)">Dettes fournisseurs ouvertes</span><span class="mono r" style="color:var(--danger)">${fmt(apOpen)}</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   DAILY ACTIVITY
+   ============================================================ */
+function pageDaily(){
+  const m=DB.params.mois, y=DB.params.annee, key=clsMois(y,m);
+  const rows = DB.daily.filter(r=>r.cleMois===key).map(calcRow).sort((a,b)=>a.date<b.date?1:-1);
+  const totCA=rows.reduce((s,r)=>s+r.ca,0);
+  const totComm=rows.reduce((s,r)=>s+r.comm,0);
+  const totNet=rows.reduce((s,r)=>s+r.net,0);
+  const totT=rows.reduce((s,r)=>s+(r.tonnage||0),0);
+
+  return `
+  ${monthBar(m,y)}
+  <div class="page-head">
+    <div><div class="htitle">Saisie quotidienne</div><div class="hsub">${rows.length} entrées · ${MONTHS[m-1]} ${y}</div></div>
+    <button class="btn btn-primary" onclick="openDailyForm()">${ICO.plus} Nouvelle saisie</button>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <table>
+      <thead><tr><th>Date</th><th>Chauffeur</th><th>TG</th><th>Catégorie</th><th class="r">Tonnage</th><th class="r">Bords</th><th class="r">CA brut</th><th class="r">Commission</th><th class="r">Charges</th><th class="r">Résultat net</th><th>Notes</th><th></th></tr></thead>
+      <tbody>
+      ${rows.length===0?`<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:32px">Aucune saisie — cliquez sur "Nouvelle saisie"</td></tr>`:''}
+      ${rows.map(r=>`<tr>
+        <td class="mono" style="font-size:12px">${r.date}</td>
+        <td><b>${r.chauffeur}</b></td>
+        <td class="mono" style="font-size:12px;color:var(--muted)">${r.tg}</td>
+        <td style="font-size:12px">${r.cat}</td>
+        <td class="r mono">${fmt(r.tonnage)}</td>
+        <td class="r mono">${r.bords||0}</td>
+        <td class="r mono">${fmt(r.ca)}</td>
+        <td class="r mono" style="color:var(--danger)">−${fmt(r.comm)}</td>
+        <td class="r mono" style="color:var(--warn)">−${fmt(r.charges)}</td>
+        <td class="r mono" style="color:${r.net>=0?'var(--ok)':'var(--danger)'}">${r.net>=0?'+':''}${fmt(r.net)}</td>
+        <td style="font-size:12px;color:var(--muted);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.notes||''}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="deleteDaily('${r.id}')" title="Supprimer">${ICO.trash}</button></td>
+      </tr>`).join('')}
+      ${rows.length>0?`<tr class="tfoot">
+        <td colspan="4">TOTAL</td>
+        <td class="r mono">${fmt(totT)} t</td>
+        <td></td>
+        <td class="r mono">${fmt(totCA)}</td>
+        <td class="r mono" style="color:var(--danger)">−${fmt(totComm)}</td>
+        <td></td>
+        <td class="r mono" style="color:${totNet>=0?'var(--ok)':'var(--danger)'}">${totNet>=0?'+':''}${fmt(totNet)}</td>
+        <td colspan="2"></td>
+      </tr>`:''}
+      </tbody>
+    </table>
+  </div>
+  ${dailyModal()}`;
+}
+
+function dailyModal(){
+  return `<div id="daily-modal" class="overlay hide">
+    <div class="modal">
+      <div class="modal-head"><h3>Nouvelle saisie quotidienne</h3><button onclick="closeDailyForm()">${ICO.close}</button></div>
+      <div class="modal-body">
+        <div class="frow">
+          <div class="field"><label>Date</label><input type="date" id="df-date" value="${new Date().toISOString().slice(0,10)}"></div>
+          <div class="field"><label>Chauffeur</label>
+            <select id="df-driver" onchange="onDriverChange()">
+              <option value="">— sélectionner —</option>
+              ${DB.drivers.filter(d=>d.active).map(d=>`<option value="${d.id}">${d.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>TG (auto)</label><input id="df-tg" readonly style="background:var(--bg);color:var(--muted)"></div>
+          <div class="field"><label>Catégorie (auto)</label><input id="df-cat" readonly style="background:var(--bg);color:var(--muted)"></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Tonnage effectué (t)</label><input type="number" id="df-tonnage" min="0" step="0.01" placeholder="0.00" oninput="calcDailyPreview()"></div>
+          <div class="field"><label>Nombre de bords</label><input type="number" id="df-bords" min="0" step="1" placeholder="0"></div>
+        </div>
+        <div class="field"><label>Tarif / tonne (auto, FCFA)</label><input id="df-tarif" readonly style="background:var(--bg);color:var(--muted)"></div>
+        <div style="background:var(--bg);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px">
+          <div class="row between"><span>CA brut</span><b id="df-ca" class="mono">0 FCFA</b></div>
+          <div class="row between" style="margin-top:4px"><span>Commission (10%)</span><b id="df-comm" class="mono" style="color:var(--danger)">0 FCFA</b></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Gasoil (FCFA)</label><input type="number" id="df-gasoil" min="0" placeholder="0" oninput="calcDailyPreview()"></div>
+          <div class="field"><label>Super (FCFA)</label><input type="number" id="df-super" min="0" placeholder="0" oninput="calcDailyPreview()"></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Autres charges (FCFA)</label><input type="number" id="df-autres" min="0" placeholder="0" oninput="calcDailyPreview()"></div>
+          <div class="field"><label>Notes</label><input id="df-notes" placeholder="optionnel"></div>
+        </div>
+        <div style="background:var(--blue);color:#fff;border-radius:10px;padding:12px 14px;font-size:13.5px">
+          <div class="row between"><span>Résultat net estimé</span><b id="df-net" class="mono">0 FCFA</b></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeDailyForm()">Annuler</button>
+        <button class="btn btn-primary" onclick="saveDaily()">Enregistrer</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function openDailyForm(){document.getElementById('daily-modal').classList.remove('hide')}
+function closeDailyForm(){document.getElementById('daily-modal').classList.add('hide')}
+function onDriverChange(){
+  const sel=document.getElementById('df-driver').value;
+  const d=DB.drivers.find(x=>x.id===sel)||{};
+  document.getElementById('df-tg').value=d.tg||'';
+  document.getElementById('df-cat').value=d.cat||'';
+  document.getElementById('df-tarif').value=d.cat?FMT.format(TARIFS[d.cat]||0)+' FCFA':'';
+  calcDailyPreview();
+}
+function calcDailyPreview(){
+  const sel=document.getElementById('df-driver').value;
+  const d=DB.drivers.find(x=>x.id===sel)||{};
+  const tarif=TARIFS[d.cat||'']||0;
+  const t=parseFloat(document.getElementById('df-tonnage').value)||0;
+  const ca=t*tarif; const comm=ca*(d.comm||10)/100;
+  const g=parseFloat(document.getElementById('df-gasoil').value)||0;
+  const s=parseFloat(document.getElementById('df-super').value)||0;
+  const a=parseFloat(document.getElementById('df-autres').value)||0;
+  const net=ca-comm-g-s-a;
+  document.getElementById('df-ca').textContent=FMT.format(Math.round(ca))+' FCFA';
+  document.getElementById('df-comm').textContent=FMT.format(Math.round(comm))+' FCFA';
+  document.getElementById('df-net').textContent=FMT.format(Math.round(net))+' FCFA';
+}
+function saveDaily(){
+  const dId=document.getElementById('df-driver').value;
+  if(!dId){alert('Sélectionnez un chauffeur');return}
+  const d=DB.drivers.find(x=>x.id===dId)||{};
+  const date=document.getElementById('df-date').value;
+  const [yr,mo]=date.split('-').map(Number);
+  const row={
+    id:uid(), date, chauffeur:d.name, tg:d.tg, cat:d.cat,
+    tonnage:parseFloat(document.getElementById('df-tonnage').value)||0,
+    bords:parseInt(document.getElementById('df-bords').value)||0,
+    gasoil:parseFloat(document.getElementById('df-gasoil').value)||0,
+    super_:parseFloat(document.getElementById('df-super').value)||0,
+    autres:parseFloat(document.getElementById('df-autres').value)||0,
+    notes:document.getElementById('df-notes').value,
+    cleMois:clsMois(yr,mo)
+  };
+  DB.daily.push(row); lsSave(KEYS.daily,DB.daily); sbPush('daily',DB.daily);
+  closeDailyForm(); render();
+}
+function deleteDaily(id){
+  if(!confirm('Supprimer cette ligne ?')) return;
+  DB.daily=DB.daily.filter(r=>r.id!==id); lsSave(KEYS.daily,DB.daily); sbPush('daily',DB.daily); render();
+}
+
+/* ============================================================
+   DAILY EXPENSES
+   ============================================================ */
+function pageExpenses(){
+  const m=DB.params.mois, y=DB.params.annee, key=clsMois(y,m);
+  const rows=DB.expenses.filter(e=>e.cleMois===key).sort((a,b)=>a.date<b.date?1:-1);
+  const total=rows.reduce((s,r)=>s+(r.montant||0),0);
+
+  /* group by cat */
+  const byCat={};
+  rows.forEach(r=>{byCat[r.categorie]=(byCat[r.categorie]||0)+(r.montant||0)});
+
+  return `
+  ${monthBar(m,y)}
+  <div class="page-head">
+    <div><div class="htitle">Dépenses journalières</div><div class="hsub">${rows.length} lignes · Total ${fmt(total)} FCFA</div></div>
+    <button class="btn btn-primary" onclick="openExpForm()">${ICO.plus} Saisir une dépense</button>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-head"><h3>Répartition par catégorie</h3><span class="sub">${fmt(total)} FCFA</span></div>
+      <div class="card-pad">
+        ${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([cat,amt])=>`
+        <div style="margin-bottom:12px">
+          <div class="row between" style="margin-bottom:4px;font-size:13px"><span>${cat}</span><span class="mono">${fmt(amt)} FCFA</span></div>
+          <div class="prog"><span style="width:${total?Math.round(amt/total*100):0}%;background:var(--blue)"></span></div>
+        </div>`).join('') || '<p style="color:var(--muted);font-size:13px">Aucune dépense</p>'}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Détail des dépenses</h3></div>
+      <table>
+        <thead><tr><th>Date</th><th>Catégorie</th><th>Libellé</th><th>Mode</th><th class="r">Montant</th><th></th></tr></thead>
+        <tbody>
+        ${rows.length===0?`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">Aucune dépense ce mois</td></tr>`:''}
+        ${rows.map(r=>`<tr>
+          <td class="mono" style="font-size:12px">${r.date}</td>
+          <td>${r.categorie}</td>
+          <td style="color:var(--ink-soft)">${r.libelle||''}</td>
+          <td><span class="pill gray">${r.mode||''}</span></td>
+          <td class="r mono" style="color:var(--danger)">−${fmt(r.montant)}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="deleteExp('${r.id}')">${ICO.trash}</button></td>
+        </tr>`).join('')}
+        ${rows.length>0?`<tr class="tfoot"><td colspan="4">TOTAL</td><td class="r mono" style="color:var(--danger)">−${fmt(total)}</td><td></td></tr>`:''}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div id="exp-modal" class="overlay hide">
+    <div class="modal">
+      <div class="modal-head"><h3>Saisir une dépense</h3><button onclick="document.getElementById('exp-modal').classList.add('hide')">${ICO.close}</button></div>
+      <div class="modal-body">
+        <div class="frow">
+          <div class="field"><label>Date</label><input type="date" id="ef-date" value="${new Date().toISOString().slice(0,10)}"></div>
+          <div class="field"><label>Catégorie</label><select id="ef-cat">${CATEGORIES_DEP.map(c=>`<option>${c}</option>`).join('')}</select></div>
+        </div>
+        <div class="field"><label>Libellé</label><input id="ef-lib" placeholder="Description de la dépense"></div>
+        <div class="frow">
+          <div class="field"><label>Montant (FCFA)</label><input type="number" id="ef-amt" min="0" placeholder="0"></div>
+          <div class="field"><label>Mode de paiement</label><select id="ef-mode">${MODES_PAI.map(m=>`<option>${m}</option>`).join('')}</select></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Référence</label><input id="ef-ref" placeholder="optionnel"></div>
+          <div class="field"><label>Commentaire</label><input id="ef-com" placeholder="optionnel"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="document.getElementById('exp-modal').classList.add('hide')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveExp()">Enregistrer</button>
+      </div>
+    </div>
+  </div>`;
+}
+function openExpForm(){document.getElementById('exp-modal').classList.remove('hide')}
+function saveExp(){
+  const date=document.getElementById('ef-date').value;
+  const [yr,mo]=date.split('-').map(Number);
+  DB.expenses.push({id:uid(),date,categorie:document.getElementById('ef-cat').value,libelle:document.getElementById('ef-lib').value,montant:parseFloat(document.getElementById('ef-amt').value)||0,mode:document.getElementById('ef-mode').value,ref:document.getElementById('ef-ref').value,commentaire:document.getElementById('ef-com').value,cleMois:clsMois(yr,mo)});
+  lsSave(KEYS.expenses,DB.expenses); sbPush('expenses',DB.expenses);
+  document.getElementById('exp-modal').classList.add('hide'); render();
+}
+function deleteExp(id){if(!confirm('Supprimer ?'))return;DB.expenses=DB.expenses.filter(r=>r.id!==id);lsSave(KEYS.expenses,DB.expenses);sbPush('expenses',DB.expenses);render()}
+
+/* ============================================================
+   CLIENTS AR
+   ============================================================ */
+function pageClients(){
+  const rows=DB.clients.map(c=>({...c,solde:(c.montant||0)-(c.encaisse||0)})).sort((a,b)=>a.date<b.date?1:-1);
+  const totFact=rows.reduce((s,r)=>s+(r.montant||0),0);
+  const totEnc=rows.reduce((s,r)=>s+(r.encaisse||0),0);
+  const totSolde=rows.reduce((s,r)=>s+(r.solde||0),0);
+  const overdue=rows.filter(r=>r.solde>0&&r.echeance&&new Date(r.echeance)<new Date());
+
+  return `
+  <div class="page-head">
+    <div><div class="htitle">Comptes clients (AR)</div><div class="hsub">${rows.length} factures · Solde ouvert ${fmt(totSolde)} FCFA</div></div>
+    <button class="btn btn-primary" onclick="openClientForm()">${ICO.plus} Nouvelle facture</button>
+  </div>
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card kpi"><div class="klabel">Facturé (total)</div><div class="kval">${fmt(totFact)}</div><div class="ksub">FCFA</div></div>
+    <div class="card kpi"><div class="klabel">Encaissé</div><div class="kval" style="color:var(--ok)">${fmt(totEnc)}</div><div class="ksub">FCFA</div></div>
+    <div class="card kpi"><div class="klabel">Solde dû ouvert</div><div class="kval" style="color:${totSolde>0?'var(--warn)':'var(--ok)'}">${fmt(totSolde)}</div><div class="ksub">${overdue.length} en retard</div></div>
+  </div>
+  ${overdue.length?`<div class="alert warn">${ICO.warn} ${overdue.length} facture(s) en retard de paiement</div>`:''}
+  <div class="card">
+    <div class="card-head"><h3>Factures clients</h3></div>
+    <table>
+      <thead><tr><th>Date facture</th><th>Client</th><th>Objet</th><th class="r">Facturé</th><th class="r">Encaissé</th><th class="r">Solde dû</th><th>Échéance</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+      ${rows.length===0?`<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:32px">Aucune facture</td></tr>`:''}
+      ${rows.map(r=>{
+        const late=r.solde>0&&r.echeance&&new Date(r.echeance)<new Date();
+        const stat=r.solde<=0?'<span class="pill green">Soldée</span>':late?'<span class="pill red">En retard</span>':'<span class="pill amber">Partielle</span>';
+        return `<tr>
+          <td class="mono" style="font-size:12px">${r.date}</td>
+          <td><b>${r.client}</b></td>
+          <td style="color:var(--ink-soft);font-size:12px">${r.objet||''}</td>
+          <td class="r mono">${fmt(r.montant)}</td>
+          <td class="r mono" style="color:var(--ok)">${fmt(r.encaisse)}</td>
+          <td class="r mono" style="color:${r.solde>0?'var(--warn)':'var(--ok)'}">${fmt(r.solde)}</td>
+          <td class="mono" style="font-size:12px">${r.echeance||'—'}</td>
+          <td>${stat}</td>
+          <td style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" onclick="openClientEnc('${r.id}')">Encaisser</button><button class="btn btn-ghost btn-sm" onclick="deleteClient('${r.id}')">${ICO.trash}</button></td>
+        </tr>`;
+      }).join('')}
+      ${rows.length>0?`<tr class="tfoot"><td colspan="3">TOTAL</td><td class="r mono">${fmt(totFact)}</td><td class="r mono" style="color:var(--ok)">${fmt(totEnc)}</td><td class="r mono" style="color:var(--warn)">${fmt(totSolde)}</td><td colspan="3"></td></tr>`:''}
+      </tbody>
+    </table>
+  </div>
+  <div id="cl-modal" class="overlay hide">
+    <div class="modal">
+      <div class="modal-head"><h3>Nouvelle facture client</h3><button onclick="document.getElementById('cl-modal').classList.add('hide')">${ICO.close}</button></div>
+      <div class="modal-body">
+        <div class="frow">
+          <div class="field"><label>Date facture</label><input type="date" id="clf-date" value="${new Date().toISOString().slice(0,10)}"></div>
+          <div class="field"><label>Échéance</label><input type="date" id="clf-ech"></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Client</label><input id="clf-client" placeholder="Nom du client"></div>
+          <div class="field"><label>Objet / chantier</label><input id="clf-objet" placeholder="Description"></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Montant facturé (FCFA)</label><input type="number" id="clf-mont" min="0" placeholder="0"></div>
+          <div class="field"><label>Montant encaissé (FCFA)</label><input type="number" id="clf-enc" min="0" placeholder="0"></div>
+        </div>
+        <div class="field"><label>Commentaire</label><input id="clf-com" placeholder="optionnel"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="document.getElementById('cl-modal').classList.add('hide')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveClient()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+  <div id="cl-enc-modal" class="overlay hide">
+    <div class="modal" style="width:380px">
+      <div class="modal-head"><h3>Enregistrer un encaissement</h3><button onclick="document.getElementById('cl-enc-modal').classList.add('hide')">${ICO.close}</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="enc-id">
+        <div class="field"><label>Montant encaissé (FCFA)</label><input type="number" id="enc-amt" min="0" placeholder="0"></div>
+        <div class="field"><label>Mode de paiement</label><select id="enc-mode">${MODES_PAI.map(m=>`<option>${m}</option>`).join('')}</select></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="document.getElementById('cl-enc-modal').classList.add('hide')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveEnc()">Valider</button>
+      </div>
+    </div>
+  </div>`;
+}
+function openClientForm(){document.getElementById('cl-modal').classList.remove('hide')}
+function saveClient(){
+  const date=document.getElementById('clf-date').value;
+  const [yr,mo]=date.split('-').map(Number);
+  DB.clients.push({id:uid(),date,echeance:document.getElementById('clf-ech').value,client:document.getElementById('clf-client').value,objet:document.getElementById('clf-objet').value,montant:parseFloat(document.getElementById('clf-mont').value)||0,encaisse:parseFloat(document.getElementById('clf-enc').value)||0,commentaire:document.getElementById('clf-com').value,cleMois:clsMois(yr,mo)});
+  lsSave(KEYS.clients,DB.clients);sbPush('clients',DB.clients);document.getElementById('cl-modal').classList.add('hide');render();
+}
+function openClientEnc(id){document.getElementById('enc-id').value=id;document.getElementById('cl-enc-modal').classList.remove('hide')}
+function saveEnc(){
+  const id=document.getElementById('enc-id').value;
+  const amt=parseFloat(document.getElementById('enc-amt').value)||0;
+  const c=DB.clients.find(x=>x.id===id);
+  if(c){c.encaisse=(c.encaisse||0)+amt;lsSave(KEYS.clients,DB.clients);sbPush('clients',DB.clients);}
+  document.getElementById('cl-enc-modal').classList.add('hide');render();
+}
+function deleteClient(id){if(!confirm('Supprimer cette facture ?'))return;DB.clients=DB.clients.filter(r=>r.id!==id);lsSave(KEYS.clients,DB.clients);sbPush('clients',DB.clients);render()}
+
+/* ============================================================
+   SUPPLIERS AP
+   ============================================================ */
+function pageSuppliers(){
+  const rows=DB.suppliers.map(s=>({...s,solde:(s.montant||0)-(s.paye||0)})).sort((a,b)=>a.date<b.date?1:-1);
+  const totFact=rows.reduce((s,r)=>s+(r.montant||0),0);
+  const totPay=rows.reduce((s,r)=>s+(r.paye||0),0);
+  const totSolde=rows.reduce((s,r)=>s+(r.solde||0),0);
+  const overdue=rows.filter(r=>r.solde>0&&r.echeance&&new Date(r.echeance)<new Date());
+
+  return `
+  <div class="page-head">
+    <div><div class="htitle">Comptes fournisseurs (AP)</div><div class="hsub">${rows.length} factures · Solde à payer ${fmt(totSolde)} FCFA</div></div>
+    <button class="btn btn-primary" onclick="openSupForm()">${ICO.plus} Nouvelle facture</button>
+  </div>
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card kpi"><div class="klabel">Facturé fournisseurs</div><div class="kval">${fmt(totFact)}</div><div class="ksub">FCFA</div></div>
+    <div class="card kpi"><div class="klabel">Payé</div><div class="kval" style="color:var(--ok)">${fmt(totPay)}</div><div class="ksub">FCFA</div></div>
+    <div class="card kpi"><div class="klabel">Reste à payer</div><div class="kval" style="color:${totSolde>0?'var(--danger)':'var(--ok)'}">${fmt(totSolde)}</div><div class="ksub">${overdue.length} en retard</div></div>
+  </div>
+  ${overdue.length?`<div class="alert danger">${ICO.warn} ${overdue.length} facture(s) fournisseur en retard</div>`:''}
+  <div class="card">
+    <div class="card-head"><h3>Factures fournisseurs</h3></div>
+    <table>
+      <thead><tr><th>Date</th><th>Fournisseur</th><th>Objet</th><th class="r">Facturé</th><th class="r">Payé</th><th class="r">Solde</th><th>Échéance</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+      ${rows.length===0?`<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:32px">Aucune facture fournisseur</td></tr>`:''}
+      ${rows.map(r=>{
+        const late=r.solde>0&&r.echeance&&new Date(r.echeance)<new Date();
+        const stat=r.solde<=0?'<span class="pill green">Soldée</span>':late?'<span class="pill red">En retard</span>':'<span class="pill amber">Partielle</span>';
+        return `<tr>
+          <td class="mono" style="font-size:12px">${r.date}</td>
+          <td><b>${r.fournisseur}</b></td>
+          <td style="color:var(--ink-soft);font-size:12px">${r.objet||''}</td>
+          <td class="r mono">${fmt(r.montant)}</td>
+          <td class="r mono" style="color:var(--ok)">${fmt(r.paye)}</td>
+          <td class="r mono" style="color:${r.solde>0?'var(--danger)':'var(--ok)'}">${fmt(r.solde)}</td>
+          <td class="mono" style="font-size:12px">${r.echeance||'—'}</td>
+          <td>${stat}</td>
+          <td style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" onclick="openSupPay('${r.id}')">Payer</button><button class="btn btn-ghost btn-sm" onclick="deleteSup('${r.id}')">${ICO.trash}</button></td>
+        </tr>`;
+      }).join('')}
+      ${rows.length>0?`<tr class="tfoot"><td colspan="3">TOTAL</td><td class="r mono">${fmt(totFact)}</td><td class="r mono" style="color:var(--ok)">${fmt(totPay)}</td><td class="r mono" style="color:var(--danger)">${fmt(totSolde)}</td><td colspan="3"></td></tr>`:''}
+      </tbody>
+    </table>
+  </div>
+  <div id="sup-modal" class="overlay hide">
+    <div class="modal">
+      <div class="modal-head"><h3>Nouvelle facture fournisseur</h3><button onclick="document.getElementById('sup-modal').classList.add('hide')">${ICO.close}</button></div>
+      <div class="modal-body">
+        <div class="frow">
+          <div class="field"><label>Date facture</label><input type="date" id="sf-date" value="${new Date().toISOString().slice(0,10)}"></div>
+          <div class="field"><label>Échéance</label><input type="date" id="sf-ech"></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Fournisseur</label><input id="sf-four" placeholder="Nom du fournisseur"></div>
+          <div class="field"><label>Objet / dépense</label><input id="sf-objet" placeholder="Description"></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Montant facturé (FCFA)</label><input type="number" id="sf-mont" min="0" placeholder="0"></div>
+          <div class="field"><label>Montant payé (FCFA)</label><input type="number" id="sf-pay" min="0" placeholder="0"></div>
+        </div>
+        <div class="field"><label>Commentaire</label><input id="sf-com" placeholder="optionnel"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="document.getElementById('sup-modal').classList.add('hide')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveSup()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+  <div id="sup-pay-modal" class="overlay hide">
+    <div class="modal" style="width:380px">
+      <div class="modal-head"><h3>Enregistrer un paiement</h3><button onclick="document.getElementById('sup-pay-modal').classList.add('hide')">${ICO.close}</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="pay-id">
+        <div class="field"><label>Montant payé (FCFA)</label><input type="number" id="pay-amt" min="0" placeholder="0"></div>
+        <div class="field"><label>Mode de paiement</label><select id="pay-mode">${MODES_PAI.map(m=>`<option>${m}</option>`).join('')}</select></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="document.getElementById('sup-pay-modal').classList.add('hide')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveSupPay()">Valider</button>
+      </div>
+    </div>
+  </div>`;
+}
+function openSupForm(){document.getElementById('sup-modal').classList.remove('hide')}
+function saveSup(){
+  const date=document.getElementById('sf-date').value;
+  const [yr,mo]=date.split('-').map(Number);
+  DB.suppliers.push({id:uid(),date,echeance:document.getElementById('sf-ech').value,fournisseur:document.getElementById('sf-four').value,objet:document.getElementById('sf-objet').value,montant:parseFloat(document.getElementById('sf-mont').value)||0,paye:parseFloat(document.getElementById('sf-pay').value)||0,commentaire:document.getElementById('sf-com').value,cleMois:clsMois(yr,mo)});
+  lsSave(KEYS.suppliers,DB.suppliers);sbPush('suppliers',DB.suppliers);document.getElementById('sup-modal').classList.add('hide');render();
+}
+function openSupPay(id){document.getElementById('pay-id').value=id;document.getElementById('sup-pay-modal').classList.remove('hide')}
+function saveSupPay(){
+  const id=document.getElementById('pay-id').value;
+  const amt=parseFloat(document.getElementById('pay-amt').value)||0;
+  const s=DB.suppliers.find(x=>x.id===id);
+  if(s){s.paye=(s.paye||0)+amt;lsSave(KEYS.suppliers,DB.suppliers);sbPush('suppliers',DB.suppliers);}
+  document.getElementById('sup-pay-modal').classList.add('hide');render();
+}
+function deleteSup(id){if(!confirm('Supprimer ?'))return;DB.suppliers=DB.suppliers.filter(r=>r.id!==id);lsSave(KEYS.suppliers,DB.suppliers);sbPush('suppliers',DB.suppliers);render()}
+
+/* ============================================================
+   PAYROLL
+   ============================================================ */
+function pagePayroll(){
+  const m=DB.params.mois, y=DB.params.annee, key=clsMois(y,m);
+  const rows = DB.daily.filter(r=>r.cleMois===key).map(calcRow);
+
+  /* aggregate commissions by driver */
+  const commByDriver={};
+  rows.forEach(r=>{
+    if(!commByDriver[r.chauffeur]) commByDriver[r.chauffeur]={ca:0,comm:0,cat:r.cat};
+    commByDriver[r.chauffeur].ca+=r.ca;
+    commByDriver[r.chauffeur].comm+=r.comm;
+  });
+
+  /* payments this month */
+  const pays=DB.payments.filter(p=>p.cleMois===key);
+  const paysByDriver={};
+  pays.forEach(p=>{paysByDriver[p.employe]=(paysByDriver[p.employe]||0)+(p.montant||0)});
+
+  const drivers=DB.drivers.filter(d=>d.active);
+
+  return `
+  ${monthBar(m,y)}
+  <div class="page-head">
+    <div><div class="htitle">Paie & commissions</div><div class="hsub">${MONTHS[m-1]} ${y} · ${drivers.length} chauffeurs actifs</div></div>
+    <button class="btn btn-primary" onclick="openPayForm()">${ICO.plus} Enregistrer un paiement</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Bulletin de paie mensuel</h3><span class="sub">${MONTHS[m-1]} ${y}</span></div>
+    <table>
+      <thead><tr><th>Chauffeur</th><th>Catégorie</th><th class="r">CA brut</th><th class="r">Commission due</th><th class="r">Paiements effectués</th><th class="r">Solde à payer</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+      ${drivers.map(d=>{
+        const info=commByDriver[d.name]||{ca:0,comm:0};
+        const paid2=paysByDriver[d.name]||0;
+        const solde=info.comm-paid2;
+        const stat=solde<=0?'<span class="pill green">Soldé</span>':solde<info.comm?'<span class="pill amber">Partiel</span>':'<span class="pill red">Non payé</span>';
+        return `<tr>
+          <td><b>${d.name}</b></td>
+          <td style="font-size:12px">${d.cat}</td>
+          <td class="r mono">${fmt(info.ca)}</td>
+          <td class="r mono" style="color:var(--danger)">${fmt(info.comm)}</td>
+          <td class="r mono" style="color:var(--ok)">${fmt(paid2)}</td>
+          <td class="r mono" style="color:${solde>0?'var(--warn)':'var(--ok)'}">${fmt(Math.max(0,solde))}</td>
+          <td>${stat}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="quickPay('${d.name}',${Math.max(0,solde)})">Payer tout</button></td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-head"><h3>Journal des paiements — ${MONTHS[m-1]} ${y}</h3></div>
+    <table>
+      <thead><tr><th>Date</th><th>Employé</th><th>Type</th><th>Mode</th><th class="r">Montant</th><th>Réf.</th><th></th></tr></thead>
+      <tbody>
+      ${pays.length===0?`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">Aucun paiement enregistré</td></tr>`:''}
+      ${pays.sort((a,b)=>a.date<b.date?1:-1).map(p=>`<tr>
+        <td class="mono" style="font-size:12px">${p.date}</td>
+        <td><b>${p.employe}</b></td>
+        <td style="font-size:12px">${p.type||'Commission'}</td>
+        <td><span class="pill gray">${p.mode||''}</span></td>
+        <td class="r mono" style="color:var(--danger)">−${fmt(p.montant)}</td>
+        <td class="mono" style="font-size:12px;color:var(--muted)">${p.ref||'—'}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="deletePay('${p.id}')">${ICO.trash}</button></td>
+      </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+  <div id="pay-modal" class="overlay hide">
+    <div class="modal">
+      <div class="modal-head"><h3>Enregistrer un paiement</h3><button onclick="document.getElementById('pay-modal').classList.add('hide')">${ICO.close}</button></div>
+      <div class="modal-body">
+        <div class="frow">
+          <div class="field"><label>Date paiement</label><input type="date" id="pf-date" value="${new Date().toISOString().slice(0,10)}"></div>
+          <div class="field"><label>Employé</label><select id="pf-emp"><option value="">— sélectionner —</option>${drivers.map(d=>`<option>${d.name}</option>`).join('')}</select></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Type paiement</label><select id="pf-type"><option>Commission</option><option>Salaire fixe</option><option>Prime</option><option>Avance</option></select></div>
+          <div class="field"><label>Mode</label><select id="pf-mode">${MODES_PAI.map(m=>`<option>${m}</option>`).join('')}</select></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Montant (FCFA)</label><input type="number" id="pf-amt" min="0" placeholder="0"></div>
+          <div class="field"><label>Référence</label><input id="pf-ref" placeholder="optionnel"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="document.getElementById('pay-modal').classList.add('hide')">Annuler</button>
+        <button class="btn btn-primary" onclick="savePay()">Enregistrer</button>
+      </div>
+    </div>
+  </div>`;
+}
+function openPayForm(){document.getElementById('pay-modal').classList.remove('hide')}
+function savePay(){
+  const date=document.getElementById('pf-date').value;
+  const [yr,mo]=date.split('-').map(Number);
+  const emp=document.getElementById('pf-emp').value;
+  if(!emp){alert('Sélectionnez un employé');return}
+  DB.payments.push({id:uid(),date,employe:emp,type:document.getElementById('pf-type').value,mode:document.getElementById('pf-mode').value,montant:parseFloat(document.getElementById('pf-amt').value)||0,ref:document.getElementById('pf-ref').value,cleMois:clsMois(yr,mo)});
+  lsSave(KEYS.payments,DB.payments);sbPush('payments',DB.payments);document.getElementById('pay-modal').classList.add('hide');render();
+}
+function quickPay(name,solde){
+  if(solde<=0){alert('Commission déjà soldée pour ce chauffeur');return}
+  if(!confirm(`Enregistrer paiement de ${fmt(solde)} FCFA à ${name} ?`))return;
+  const today=new Date().toISOString().slice(0,10);
+  const [yr,mo]=today.split('-').map(Number);
+  DB.payments.push({id:uid(),date:today,employe:name,type:'Commission',mode:'Espèces',montant:solde,ref:'',cleMois:clsMois(yr,mo)});
+  lsSave(KEYS.payments,DB.payments);sbPush('payments',DB.payments);render();
+}
+function deletePay(id){if(!confirm('Supprimer ?'))return;DB.payments=DB.payments.filter(r=>r.id!==id);lsSave(KEYS.payments,DB.payments);sbPush('payments',DB.payments);render()}
+
+/* ============================================================
+   FLEET
+   ============================================================ */
+function pageFleet(){
+  const today=new Date();
+  const veh=DB.vehicles.map(v=>{
+    let daysAssur=null,alertLevel='ok';
+    if(v.assurExp){const d=new Date(v.assurExp);daysAssur=Math.round((d-today)/86400000);if(daysAssur<0)alertLevel='danger';else if(daysAssur<30)alertLevel='warn';}
+    return {...v,daysAssur,alertLevel};
+  });
+  const expired=veh.filter(v=>v.alertLevel==='danger').length;
+  const expiring=veh.filter(v=>v.alertLevel==='warn').length;
+
+  return `
+  <div class="page-head">
+    <div><div class="htitle">Parc camions</div><div class="hsub">${veh.length} véhicules enregistrés</div></div>
+    <button class="btn btn-primary" onclick="openFleetEdit(-1)">${ICO.plus} Ajouter un véhicule</button>
+  </div>
+  ${expired?`<div class="alert danger">${ICO.warn} ${expired} assurance(s) expirée(s)</div>`:''}
+  ${expiring?`<div class="alert warn">${ICO.warn} ${expiring} assurance(s) expirant dans 30 jours</div>`:''}
+  <div class="card">
+    <div class="card-head"><h3>Véhicules & échéances</h3></div>
+    <table>
+      <thead><tr><th>TG</th><th>Type</th><th>Catégorie</th><th>Chauffeur</th><th>Visite tech.</th><th>Assurance expire</th><th>Alerte</th><th></th></tr></thead>
+      <tbody>
+      ${veh.map((v,i)=>{
+        const alert=v.alertLevel==='danger'?`<span class="pill red">Expirée</span>`:v.alertLevel==='warn'?`<span class="pill amber">${v.daysAssur}j restants</span>`:`<span class="pill green">OK</span>`;
+        return `<tr>
+          <td class="mono" style="font-size:12px"><b>${v.tg||'—'}</b></td>
+          <td>${v.type}</td>
+          <td style="font-size:12px">${v.cat}</td>
+          <td>${v.driver}</td>
+          <td class="mono" style="font-size:12px">${v.visiteExp||'—'}</td>
+          <td class="mono" style="font-size:12px">${v.assurExp||'—'}</td>
+          <td>${v.assurExp?alert:'<span class="pill gray">Non renseignée</span>'}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="openFleetEdit(${i})">Modifier</button></td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table>
+  </div>
+  <div id="fleet-modal" class="overlay hide">
+    <div class="modal">
+      <div class="modal-head"><h3 id="fleet-title">Modifier le véhicule</h3><button onclick="document.getElementById('fleet-modal').classList.add('hide')">${ICO.close}</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="ff-idx">
+        <div class="frow">
+          <div class="field"><label>Immatriculation (TG)</label><input id="ff-tg" placeholder="0000 XX"></div>
+          <div class="field"><label>Type véhicule</label><input id="ff-type" placeholder="Camion benne"></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Catégorie</label><select id="ff-cat">${Object.keys(TARIFS).map(c=>`<option>${c}</option>`).join('')}</select></div>
+          <div class="field"><label>Chauffeur affecté</label><select id="ff-driver"><option value="">—</option>${DB.drivers.map(d=>`<option>${d.name}</option>`).join('')}</select></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Visite technique expire le</label><input type="date" id="ff-visite"></div>
+          <div class="field"><label>Assurance expire le</label><input type="date" id="ff-assur"></div>
+        </div>
+        <div class="field"><label>Date mise en service</label><input type="date" id="ff-mis"></div>
+        <div class="field"><label>Observations</label><textarea id="ff-obs" rows="2" style="resize:vertical"></textarea></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="document.getElementById('fleet-modal').classList.add('hide')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveFleet()">Enregistrer</button>
+      </div>
+    </div>
+  </div>`;
+}
+function openFleetEdit(i){
+  const modal=document.getElementById('fleet-modal');
+  if(i===-1){
+    document.getElementById('fleet-title').textContent='Nouveau véhicule';
+    document.getElementById('ff-idx').value=-1;
+    ['ff-tg','ff-type','ff-visite','ff-assur','ff-mis','ff-obs'].forEach(id=>document.getElementById(id).value='');
+  } else {
+    const v=DB.vehicles[i];
+    document.getElementById('fleet-title').textContent='Modifier le véhicule';
+    document.getElementById('ff-idx').value=i;
+    document.getElementById('ff-tg').value=v.tg||'';
+    document.getElementById('ff-type').value=v.type||'';
+    document.getElementById('ff-cat').value=v.cat||'';
+    document.getElementById('ff-driver').value=v.driver||'';
+    document.getElementById('ff-visite').value=v.visiteExp||'';
+    document.getElementById('ff-assur').value=v.assurExp||'';
+    document.getElementById('ff-mis').value=v.misEnService||'';
+    document.getElementById('ff-obs').value=v.notes||'';
+  }
+  modal.classList.remove('hide');
+}
+function saveFleet(){
+  const i=parseInt(document.getElementById('ff-idx').value);
+  const v={tg:document.getElementById('ff-tg').value,type:document.getElementById('ff-type').value,cat:document.getElementById('ff-cat').value,driver:document.getElementById('ff-driver').value,visiteExp:document.getElementById('ff-visite').value,assurExp:document.getElementById('ff-assur').value,misEnService:document.getElementById('ff-mis').value,notes:document.getElementById('ff-obs').value};
+  if(i===-1){v.id=uid();DB.vehicles.push(v)}else{DB.vehicles[i]={...DB.vehicles[i],...v};}
+  lsSave(KEYS.vehicles,DB.vehicles);sbPush('vehicles',DB.vehicles);document.getElementById('fleet-modal').classList.add('hide');render();
+}
+
+/* ============================================================
+   PARAMETERS
+   ============================================================ */
+function pageParams(){
+  return `
+  <div class="page-head"><div><div class="htitle">Paramètres</div><div class="hsub">Tarifs, chauffeurs, données de base</div></div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-head"><h3>Hypothèses générales</h3></div>
+      <div class="card-pad">
+        <div class="field"><label>Trésorerie d'ouverture (FCFA)</label><input type="number" id="p-ouv" value="${DB.params.ouverture||0}" min="0"></div>
+        <button class="btn btn-primary" onclick="saveParams()">Enregistrer</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Barème tarifaire</h3></div>
+      <div class="card-pad">
+        <table>
+          <thead><tr><th>Catégorie</th><th class="r">Tarif / tonne</th></tr></thead>
+          <tbody>
+          ${Object.entries(TARIFS).map(([k,v])=>`<tr style="cursor:default"><td>${k}</td><td class="r mono">${fmt(v)} FCFA</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <p style="font-size:12px;color:var(--muted);margin-top:12px">Commission chauffeurs : 10% du CA pour toutes catégories</p>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Référentiel chauffeurs</h3><span class="sub">${DB.drivers.filter(d=>d.active).length} actifs</span></div>
+    <table>
+      <thead><tr><th>Nom</th><th>TG</th><th>Catégorie</th><th>Type</th><th class="r">% Commission</th><th>Actif</th></tr></thead>
+      <tbody>
+      ${DB.drivers.map(d=>`<tr style="cursor:default">
+        <td><b>${d.name}</b></td>
+        <td class="mono" style="font-size:12px">${d.tg||'—'}</td>
+        <td style="font-size:12px">${d.cat}</td>
+        <td style="font-size:12px">${d.type}</td>
+        <td class="r mono">${d.comm}%</td>
+        <td>${d.active?'<span class="pill green">Oui</span>':'<span class="pill gray">Non</span>'}</td>
+      </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-head"><h3>Configuration Supabase</h3><span class="sub" style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${SB_OK?'var(--ok)':'var(--warn)'}"></span>${SB_OK?'Connecté':'Non connecté'}</span></div>
+    <div class="card-pad">
+      <p style="font-size:13px;color:var(--ink-soft);margin-bottom:12px">Exécutez ce SQL <b>une seule fois</b> dans l'éditeur SQL de votre projet Supabase pour créer la table de données :</p>
+      <pre style="background:var(--ink);color:#e2e8f0;border-radius:10px;padding:14px 16px;font-size:12px;overflow-x:auto;white-space:pre-wrap;line-height:1.6">create table if not exists public.ananda_data (
+  key   text primary key,
+  value jsonb not null default '{}'::jsonb
+);
+
+alter table public.ananda_data enable row level security;
+
+create policy "anon_all" on public.ananda_data
+  for all to anon
+  using (true) with check (true);</pre>
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent);this.textContent='✓ Copié'">Copier le SQL</button>
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px;margin-left:8px" onclick="initApp()">Tester la connexion</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-head"><h3>Réinitialisation</h3></div>
+    <div class="card-pad">
+      <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:14px">Supprimer toutes les saisies (saisies quotidiennes, dépenses, factures, paiements). Le référentiel chauffeurs et les paramètres sont conservés.</p>
+      <button class="btn btn-danger" onclick="resetData()">Réinitialiser les données de saisie</button>
+    </div>
+  </div>`;
+}
+function saveParams(){
+  DB.params.ouverture=parseFloat(document.getElementById('p-ouv').value)||0;
+  lsSave(KEYS.params,DB.params);sbPush('params',DB.params);
+  alert('Paramètres enregistrés.');
+}
+function resetData(){
+  if(!confirm('Supprimer toutes les saisies ? Cette action est irréversible.'))return;
+  DB.daily=[];DB.expenses=[];DB.clients=[];DB.suppliers=[];DB.payments=[];
+  saveAll();render();
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+initApp();
+</script>
+</body>
+</html>

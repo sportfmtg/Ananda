@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANANDA Sarl — Gestion</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1455B8;        /* Bâtiment / primaire */
+  --blue-deep:#0E3F8C;
+  --blue-dark:#0a2d66;
+  --red:#EE2722;         /* Sarl / énergie */
+  --orange:#F5B344;      /* Environnement */
+  --gray:#9E9E9E;        /* Routes & terrassement */
+  --green:#8BC34A;
+  --ink:#16181D;
+  --ink-soft:#3a3f4a;
+  --muted:#6b7280;
+  --line:#e7e9ee;
+  --line-soft:#eef1f5;
+  --bg:#f4f6f9;
+  --card:#ffffff;
+  --ok:#1E9E5A;
+  --warn:#E8A317;
+  --danger:#D84343;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+  --radius:14px;
+  --sidebar:248px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Archivo',system-ui,sans-serif;
+  background:var(--bg); color:var(--ink);
+  -webkit-font-smoothing:antialiased; font-size:14px; line-height:1.5;
+}
+.mono{font-family:'Space Mono',monospace}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+a{color:inherit;text-decoration:none}
+input,select{font-family:inherit}
+
+/* ---------- utility ---------- */
+.row{display:flex}
+.col{display:flex;flex-direction:column}
+.between{justify-content:space-between}
+.center{align-items:center}
+.gap8{gap:8px}.gap12{gap:12px}.gap16{gap:16px}.gap24{gap:24px}
+.grow{flex:1}
+.hide{display:none!important}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.pill.green{background:#e7f6ee;color:var(--ok)}
+.pill.red{background:#fdeaea;color:var(--danger)}
+.pill.amber{background:#fdf3e0;color:#b5790a}
+.pill.blue{background:#e8f0fc;color:var(--blue)}
+.pill.gray{background:#eef0f3;color:#5b6270}
+.tag-kicker{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- app shell ---------- */
+#app{min-height:100vh}
+.shell{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}
+
+/* sidebar */
+.sidebar{
+  background:var(--ink); color:#c7ccd6;
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 18px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand .mark{width:34px;height:34px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.brand .mark img{width:30px;height:30px;object-fit:contain}
+.brand .name{color:#fff;font-weight:800;font-size:15px;letter-spacing:.01em}
+.brand .name b{color:var(--orange)}
+.brand .sub{font-size:10.5px;color:#8a92a1;font-family:'Space Mono',monospace;letter-spacing:.08em}
+.nav{padding:12px 10px;overflow-y:auto;flex:1}
+.nav .group{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#6c7484;font-family:'Space Mono',monospace;padding:14px 12px 6px}
+.nav a{
+  display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;
+  color:#c2c8d2;font-weight:500;font-size:13.5px;margin-bottom:2px;position:relative;
+}
+.nav a svg{width:18px;height:18px;flex:none;opacity:.85}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a.active{background:var(--blue);color:#fff}
+.nav a.active svg{opacity:1}
+.nav a .star{margin-left:auto;color:var(--orange);font-size:11px}
+.side-foot{padding:14px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.side-foot .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.side-foot .who{font-size:12.5px;color:#fff;font-weight:600;line-height:1.2}
+.side-foot .role{font-size:11px;color:#8a92a1}
+
+/* main */
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{
+  height:62px;background:var(--card);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:16px;padding:0 26px;position:sticky;top:0;z-index:20;
+}
+.topbar h1{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.topbar .crumb{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:.06em}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:240px;color:var(--muted)}
+.search input{border:none;background:none;outline:none;width:100%;font-size:13px;color:var(--ink)}
+.icobtn{width:38px;height:38px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink-soft);position:relative}
+.icobtn:hover{background:#eef1f6}
+.icobtn .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid var(--card)}
+.content{padding:26px;max-width:1280px;width:100%}
+
+/* page head */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:14px}
+.page-head .htitle{font-size:24px;font-weight:900;letter-spacing:-.02em}
+.page-head .hsub{color:var(--muted);font-size:13.5px;margin-top:3px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13.5px;transition:.12s}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-deep)}
+.btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{background:var(--bg)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#000}
+.btn-green{background:var(--ok);color:#fff}
+.btn-green:hover{filter:brightness(.95)}
+.btn-sm{padding:7px 12px;font-size:12.5px}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-pad{padding:20px}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line-soft)}
+.card-head h3{font-size:15px;font-weight:800}
+.card-head .sub{font-size:12px;color:var(--muted)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi .bar{position:absolute;left:0;top:0;bottom:0;width:4px}
+.kpi .lab{font-size:12px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:7px}
+.kpi .lab svg{width:15px;height:15px}
+.kpi .val{font-size:25px;font-weight:900;letter-spacing:-.02em;margin-top:8px}
+.kpi .val small{font-size:13px;font-weight:700;color:var(--muted)}
+.kpi .delta{font-size:12px;font-weight:700;margin-top:6px;display:flex;align-items:center;gap:5px}
+.kpi .delta.up{color:var(--ok)}.kpi .delta.down{color:var(--danger)}
+
+/* grid layouts */
+.g-2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+.g-2e{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* table */
+table{width:100%;border-collapse:collapse}
+thead th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;text-align:left;padding:11px 16px;border-bottom:1px solid var(--line-soft)}
+tbody td{padding:13px 16px;border-bottom:1px solid var(--line-soft);font-size:13.5px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafbfd;cursor:pointer}
+td.num,th.num{text-align:right;font-family:'Space Mono',monospace}
+.who-cell{display:flex;align-items:center;gap:10px}
+.who-cell .av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;flex:none}
+
+/* segmented */
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{padding:6px 13px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+
+/* bar chart */
+.bars{display:flex;align-items:flex-end;gap:14px;height:170px;padding:8px 4px 0}
+.bars .bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bars .bstack{width:100%;max-width:46px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars .seg-b{width:100%;border-radius:4px 4px 0 0}
+.bars .blab{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace}
+
+/* donut legend */
+.legend{display:flex;flex-direction:column;gap:10px}
+.legend .li{display:flex;align-items:center;gap:10px;font-size:13px}
+.legend .sw{width:11px;height:11px;border-radius:3px;flex:none}
+.legend .amt{margin-left:auto;font-weight:700;font-family:'Space Mono',monospace;font-size:12.5px}
+
+/* progress */
+.prog{height:8px;border-radius:6px;background:var(--line-soft);overflow:hidden}
+.prog>span{display:block;height:100%;border-radius:6px}
+
+/* invoice detail layout */
+.detail-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}
+
+/* login */
+.login-wrap{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.login-left{background:var(--ink);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.login-left .diag{position:absolute;inset:0;background:
+  linear-gradient(135deg,transparent 55%,rgba(20,85,184,.0) 55%);}
+.login-left::after{content:"";position:absolute;right:-120px;top:-80px;width:420px;height:420px;background:conic-gradient(from 200deg,var(--blue),var(--red) 60%,var(--orange));opacity:.16;filter:blur(10px);border-radius:50%}
+.login-left .lbrand{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+.login-left .lbrand .m{width:46px;height:46px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.login-left .lbrand .m img{width:40px;height:40px;object-fit:contain}
+.login-left h2{font-size:34px;font-weight:900;line-height:1.05;letter-spacing:-.02em;position:relative;z-index:2}
+.login-left .three{display:flex;gap:24px;position:relative;z-index:2;flex-wrap:wrap}
+.login-left .three .it{display:flex;align-items:center;gap:9px;font-size:13px;color:#c7ccd6}
+.login-left .three .d{width:13px;height:13px;border-radius:50%}
+.login-left .foot{font-family:'Space Mono',monospace;font-size:11.5px;color:#7d8696;position:relative;z-index:2;letter-spacing:.05em}
+.login-right{display:flex;align-items:center;justify-content:center;padding:40px;background:var(--bg)}
+.login-card{width:100%;max-width:380px}
+.login-card h3{font-size:22px;font-weight:900}
+.login-card p.s{color:var(--muted);margin:6px 0 24px;font-size:13.5px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--ink-soft)}
+.field input,.field select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;font-size:14px;outline:none;background:var(--card)}
+.field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(20,85,184,.12)}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.role-grid button{padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;font-size:13px;color:var(--ink-soft);display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.role-grid button small{font-weight:400;color:var(--muted);font-size:11px}
+.role-grid button.on{border-color:var(--blue);background:#f0f5fd;color:var(--blue)}
+
+/* public site */
+.pub-top{height:64px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 32px;position:sticky;top:0;z-index:20}
+.pub-top .links{margin-left:auto;display:flex;gap:24px;font-weight:600;font-size:14px;color:var(--ink-soft)}
+.pub-top .links a:hover{color:var(--blue)}
+.pub-top .links a.active{color:var(--blue)}
+.hero{background:var(--ink);color:#fff;padding:70px 32px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;top:-40px;right:-40px;width:60%;height:200%;background:linear-gradient(135deg,var(--blue) 0%,var(--blue) 60%,var(--orange) 60%,var(--orange) 78%,var(--red) 78%);transform:rotate(18deg);opacity:.9}
+.hero .inner{position:relative;z-index:2;max-width:620px}
+.hero .kick{font-family:'Space Mono',monospace;letter-spacing:.2em;font-size:12px;color:var(--orange);text-transform:uppercase}
+.hero h1{font-size:48px;font-weight:900;line-height:1.02;letter-spacing:-.02em;margin:14px 0 16px}
+.hero p{font-size:16px;color:#c7ccd6;max-width:520px;margin-bottom:26px}
+.hero .stats{display:flex;gap:40px;margin-top:34px}
+.hero .stats .st .n{font-size:30px;font-weight:900;color:#fff}
+.hero .stats .st .l{font-size:12px;color:#9aa3b2;font-family:'Space Mono',monospace}
+.poles{padding:48px 32px;max-width:1100px;margin:0 auto}
+.poles h2{font-size:26px;font-weight:900;text-align:center;margin-bottom:8px}
+.poles .ps{text-align:center;color:var(--muted);margin-bottom:32px}
+.pole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pole{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:var(--shadow)}
+.pole .ic{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.pole .ic svg{width:30px;height:30px}
+.pole h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.pole p{font-size:13.5px;color:var(--muted)}
+.pub-foot{background:var(--ink);color:#9aa3b2;padding:40px 32px;text-align:center;font-size:13px}
+.pub-foot .ft-band{height:5px;display:flex;max-width:340px;margin:0 auto 22px;border-radius:3px;overflow:hidden}
+
+/* mobile field */
+.mobile-stage{display:flex;gap:26px;flex-wrap:wrap;justify-content:center;padding:8px 0}
+.phone{width:300px;background:var(--ink);border-radius:34px;padding:10px;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.phone .scr{background:var(--bg);border-radius:26px;overflow:hidden;height:600px;display:flex;flex-direction:column}
+.phone .mhead{background:var(--blue);color:#fff;padding:16px 16px 14px}
+.phone .mhead .t{font-weight:800;font-size:15px}
+.phone .mhead .s{font-size:11px;color:#cdddf7;font-family:'Space Mono',monospace}
+.phone .mbody{padding:14px;overflow-y:auto;flex:1}
+.phone .mfield{margin-bottom:12px}
+.phone .mfield label{font-size:11px;font-weight:700;color:var(--ink-soft);display:block;margin-bottom:5px}
+.phone .mfield input,.phone .mfield select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;outline:none}
+.phone .stepper{display:flex;align-items:center;gap:10px}
+.phone .stepper button{width:42px;height:42px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:20px;font-weight:700;color:var(--blue)}
+.phone .stepper .v{flex:1;text-align:center;font-size:22px;font-weight:900;font-family:'Space Mono',monospace}
+.phone .mfoot{padding:12px 14px;border-top:1px solid var(--line)}
+.phone .bigbtn{width:100%;padding:14px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:15px}
+.phone .bigbtn.green{background:var(--ok)}
+.mtab{display:flex;border-top:1px solid var(--line);background:var(--card)}
+.mtab a{flex:1;text-align:center;padding:10px 0;color:var(--muted)}
+.mtab a svg{width:22px;height:22px}
+.mtab a.on{color:var(--blue)}
+.mstat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mstat .ms{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.mstat .ms .n{font-size:24px;font-weight:900;font-family:'Space Mono',monospace}
+.mstat .ms .l{font-size:11px;color:var(--muted)}
+.phone-label{text-align:center;font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-top:12px}
+
+/* misc list rows */
+.lrow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line-soft)}
+.lrow:last-child{border-bottom:none}
+.lrow .ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.lrow .ti{font-weight:600;font-size:13.5px}
+.lrow .de{font-size:12px;color:var(--muted)}
+
+.section-divider{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.section-divider .lbl{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.section-divider .ln{flex:1;height:1px;background:var(--line)}
+
+@media(max-width:1080px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .g-2,.g-2e,.detail-grid{grid-template-columns:1fr}
+  .pole-grid{grid-template-columns:1fr}
+  .login-wrap{grid-template-columns:1fr}
+  .login-left{display:none}
+}
+@media(max-width:760px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:-260px;z-index:50;width:248px;transition:.2s}
+  .sidebar.open{left:0}
+  .kpis{grid-template-columns:1fr}
+  .g-3{grid-template-columns:1fr}
+  .menu-toggle{display:flex!important}
+}
+.menu-toggle{display:none}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40}
+.backdrop.show{display:block}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   ANANDA Sarl — Web App (gestion + terrain)
+   Single-file SPA, hash router. Données fictives de démo.
+   ============================================================ */
+
+const FMT = new Intl.NumberFormat('fr-FR');
+const money = n => FMT.format(Math.round(n)) + ' F';
+const moneyK = n => (n>=1000000? (n/1000000).toFixed(1)+' M' : n>=1000? (n/1000).toFixed(1)+' k':n) + ' F';
+
+const C = {blue:'#1455B8',red:'#EE2722',orange:'#F5B344',gray:'#9E9E9E',green:'#8BC34A',ok:'#1E9E5A',danger:'#D84343'};
+
+/* ---------- icons (inline svg) ---------- */
+const I = {
+  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>',
+  invoice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+  report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+  pay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+  prod:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+  expense:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="18"/></svg>',
+  truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+  logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+  print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  build:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>',
+  dig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13.5 8 4-4 4 4"/><path d="M17.5 4v9"/><rect x="2" y="13" width="13" height="6" rx="1"/><circle cx="5" cy="21" r="1"/><circle cx="12" cy="21" r="1"/></svg>',
+  leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+};
+
+/* ---------- demo data ---------- */
+const DB = {
+  user:{name:'A. Koffi',role:'Direction',initials:'AK'},
+  chantiers:['Route RN1 — Tsévié','Résidence Les Palmiers','Centre tri — Agoè','Pont Zio','Lot. Adidogomé'],
+  // AR/AP invoices
+  invoices:[
+    {id:'F-2041',type:'AR',party:'Mairie de Tsévié',pole:'Routes',amount:18450000,date:'12 juin',due:'12 juil',status:'En retard',color:C.gray},
+    {id:'F-2040',type:'AR',party:'SCI Palmiers',pole:'Bâtiment',amount:9600000,date:'10 juin',due:'10 juil',status:'Envoyée',color:C.blue},
+    {id:'F-2039',type:'AR',party:'Commune d\'Agoè',pole:'Environnement',amount:4250000,date:'08 juin',due:'22 juin',status:'Payée',color:C.orange},
+    {id:'A-1188',type:'AP',party:'Cimtogo (ciment)',pole:'Bâtiment',amount:6120000,date:'07 juin',due:'07 juil',status:'À payer',color:C.blue},
+    {id:'F-2038',type:'AR',party:'Groupe Zio BTP',pole:'Routes',amount:12300000,date:'05 juin',due:'05 juil',status:'Envoyée',color:C.gray},
+    {id:'A-1187',type:'AP',party:'Total Énergies',pole:'Routes',amount:2880000,date:'04 juin',due:'18 juin',status:'En retard',color:C.gray},
+    {id:'F-2037',type:'AR',party:'Privé — M. Akakpo',pole:'Bâtiment',amount:3150000,date:'02 juin',due:'02 juil',status:'Payée',color:C.blue},
+    {id:'A-1186',type:'AP',party:'Loc. Engins SARL',pole:'Routes',amount:4400000,date:'01 juin',due:'15 juin',status:'À payer',color:C.gray},
+  ],
+  payroll:[
+    {name:'K. Mensah',role:'Chef de chantier',brut:285000,net:243200,pole:'Routes'},
+    {name:'E. Doe',role:'Conducteur engin',brut:210000,net:181500,pole:'Routes'},
+    {name:'S. Lawson',role:'Maçon',brut:165000,net:144700,pole:'Bâtiment'},
+    {name:'P. Amegan',role:'Manœuvre',brut:120000,net:108000,pole:'Bâtiment'},
+    {name:'R. Kossi',role:'Agent tri',brut:135000,net:118900,pole:'Environnement'},
+    {name:'B. Adjo',role:'Comptable',brut:240000,net:206400,pole:'Direction'},
+  ],
+  productivity:[
+    {name:'K. Mensah',ml:1240,tonnes:820,jours:21,pole:'Routes'},
+    {name:'E. Doe',ml:980,tonnes:1100,jours:20,pole:'Routes'},
+    {name:'S. Lawson',ml:0,tonnes:0,jours:22,pole:'Bâtiment',m2:340},
+    {name:'R. Kossi',ml:0,tonnes:640,jours:19,pole:'Environnement'},
+  ],
+  expenses:[
+    {cat:'Carburant',amount:4180000,color:C.gray,pct:34},
+    {cat:'Matériaux',amount:3650000,color:C.blue,pct:30},
+    {cat:'Location engins',amount:2100000,color:C.orange,pct:17},
+    {cat:'Sous-traitance',amount:1480000,color:C.red,pct:12},
+    {cat:'Divers',amount:840000,color:C.green,pct:7},
+  ],
+  trucks:[
+    {id:'TG-4821 AB',type:'Benne 16t',pole:'Routes',status:'En service',km:184200,color:C.gray},
+    {id:'TG-7710 BC',type:'Citerne eau',pole:'Routes',status:'Maintenance',km:96400,color:C.gray},
+    {id:'TG-3390 AC',type:'Plateau',pole:'Bâtiment',status:'En service',km:142800,color:C.blue},
+    {id:'TG-5512 BA',type:'Benne 8t',pole:'Environnement',status:'En service',km:77100,color:C.orange},
+    {id:'TG-1209 CD',type:'Malaxeur',pole:'Bâtiment',status:'Arrêt',km:210500,color:C.blue},
+  ],
+  materials:[
+    {name:'Gravier 0/31',in:3280,out:1240,unit:'t',color:C.gray},
+    {name:'Sable',in:1900,out:980,unit:'t',color:C.gray},
+    {name:'Ciment',in:620,out:540,unit:'t',color:C.blue},
+    {name:'Bitume',in:140,out:96,unit:'t',color:C.gray},
+    {name:'Acier HA',in:48,out:31,unit:'t',color:C.blue},
+  ],
+  revenue6m:[ // bleu=Bâtiment, gris=Routes, orange=Env
+    {m:'Jan',b:22,r:30,o:9},
+    {m:'Fév',b:26,r:28,o:11},
+    {m:'Mar',b:31,r:35,o:10},
+    {m:'Avr',b:28,r:41,o:13},
+    {m:'Mai',b:34,r:38,o:12},
+    {m:'Juin',b:39,r:44,o:15},
+  ],
+};
+
+const poleColor = p => ({Routes:C.gray,'Bâtiment':C.blue,Environnement:C.orange,Direction:C.blue})[p]||C.blue;
+const initials = n => n.split(/[ .]/).filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase();
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+const routes = {
+  '/site':            {render:PublicSite,    shell:false},
+  '/login':           {render:Login,         shell:false},
+  '/dashboard':       {render:Dashboard,     title:'Tableau de bord — Direction', crumb:'02 · TABLEAU DE BORD'},
+  '/factures':        {render:Invoices,      title:'Factures — clients (AR) / fournisseurs (AP)', crumb:'03 · COMPTABILITÉ AR / AP'},
+  '/facture':         {render:InvoiceDetail, title:'Détail facture', crumb:'03 · COMPTABILITÉ · DÉTAIL'},
+  '/rapports':        {render:Reports,       title:'Rapports comptables', crumb:'03 · COMPTABILITÉ · RAPPORTS'},
+  '/paie':            {render:Payroll,       title:'Paie — bulletins du mois', crumb:'04 · PAIE & BULLETINS'},
+  '/bulletin':        {render:Payslip,       title:'Bulletin de paie', crumb:'04 · PAIE · BULLETIN'},
+  '/productivite':    {render:Productivity,  title:'Productivité employés', crumb:'05 · PRODUCTIVITÉ & DÉPENSES'},
+  '/depenses':        {render:Expenses,      title:'Dépenses', crumb:'05 · PRODUCTIVITÉ & DÉPENSES'},
+  '/flotte':          {render:Fleet,         title:'Flotte — camions', crumb:'06 · CAMIONS & MATÉRIAUX'},
+  '/materiaux':       {render:Materials,     title:'Mouvements de matériaux / stock', crumb:'06 · CAMIONS & MATÉRIAUX'},
+  '/mobile':          {render:MobileField,   shell:false},
+  '/collecte':        {render:()=>`<iframe src="collecte.html" style="width:100%;height:calc(100vh - 62px);border:none;display:block;margin:-24px;width:calc(100% + 48px)"></iframe>`, title:'Comptabilité collecte', crumb:'07 · COLLECTE DÉCHETS'},
+};
+
+const NAV = [
+  {group:'Pilotage'},
+  {to:'/dashboard', label:'Tableau de bord', icon:I.dash},
+  {group:'Comptabilité AR / AP', star:true},
+  {to:'/factures', label:'Factures', icon:I.invoice},
+  {to:'/rapports', label:'Rapports', icon:I.report},
+  {group:'Paie & productivité'},
+  {to:'/paie', label:'Paie & bulletins', icon:I.pay},
+  {to:'/productivite', label:'Productivité', icon:I.prod},
+  {to:'/depenses', label:'Dépenses', icon:I.expense},
+  {group:'Camions & matériaux'},
+  {to:'/flotte', label:'Flotte camions', icon:I.truck},
+  {to:'/materiaux', label:'Matériaux / stock', icon:I.box},
+  {group:'Collecte déchets'},
+  {to:'/collecte', label:'Comptabilité collecte', icon:I.leaf},
+  {group:'Terrain'},
+  {to:'/mobile', label:'Mobile chantier', icon:I.phone},
+  {to:'/site', label:'Site public', icon:I.globe},
+];
+
+let menuOpen=false;
+function navigate(hash){ location.hash = hash; }
+function currentPath(){
+  let h = location.hash.replace(/^#/,'');
+  if(!h) h='/site';
+  const [path,q] = h.split('?');
+  return {path, query:Object.fromEntries(new URLSearchParams(q||''))};
+}
+
+function router(){
+  const {path,query}=currentPath();
+  const route = routes[path] || routes['/site'];
+  const app = document.getElementById('app');
+  menuOpen=false;
+  if(route.shell===false){
+    app.innerHTML = route.render(query);
+  }else{
+    app.innerHTML = AppShell(route, route.render(query));
+  }
+  // restore scroll top of content
+  const c=document.querySelector('.content'); if(c) c.scrollTop=0;
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', router);
+
+/* ============================================================
+   SHELL
+   ============================================================ */
+function AppShell(route, inner){
+  const {path}=currentPath();
+  const nav = NAV.map(n=>{
+    if(n.group) return `<div class="group">${n.group}${n.star?' <span class="star">★</span>':''}</div>`;
+    const active = (path===n.to)||(path==='/facture'&&n.to==='/factures')||(path==='/bulletin'&&n.to==='/paie')?'active':'';
+    return `<a href="#${n.to}" class="${active}">${n.icon}<span>${n.label}</span></a>`;
+  }).join('');
+  return `
+  <div class="shell">
+    <aside class="sidebar ${menuOpen?'open':''}" id="sidebar">
+      <div class="brand">
+        <div class="mark"><img src="logo.png" alt="ANANDA"></div>
+        <div>
+          <div class="name">ANANDA <b>Sarl</b></div>
+          <div class="sub">GESTION · v1.0</div>
+        </div>
+      </div>
+      <nav class="nav">${nav}</nav>
+      <div class="side-foot">
+        <div class="av">${DB.user.initials}</div>
+        <div class="grow">
+          <div class="who">${DB.user.name}</div>
+          <div class="role">${DB.user.role}</div>
+        </div>
+        <a href="#/login" class="icobtn" style="width:32px;height:32px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#c7ccd6" title="Déconnexion">${I.logout}</a>
+      </div>
+    </aside>
+    <div class="backdrop ${menuOpen?'show':''}" onclick="closeMenu()"></div>
+    <div class="main">
+      <header class="topbar">
+        <button class="icobtn menu-toggle" onclick="toggleMenu()">${I.menu}</button>
+        <div>
+          <div class="crumb">${route.crumb||''}</div>
+          <h1>${route.title||''}</h1>
+        </div>
+        <div class="search">${I.search}<input placeholder="Rechercher…"></div>
+        <button class="icobtn">${I.bell}<span class="dot"></span></button>
+      </header>
+      <div class="content">${inner}</div>
+    </div>
+  </div>`;
+}
+function toggleMenu(){menuOpen=!menuOpen;router();}
+function closeMenu(){menuOpen=false;router();}
+
+/* ============================================================
+   helpers (components)
+   ============================================================ */
+function pageHead(title,sub,actions=''){
+  return `<div class="page-head"><div><div class="htitle">${title}</div>${sub?`<div class="hsub">${sub}</div>`:''}</div><div class="row gap8">${actions}</div></div>`;
+}
+function kpi(label,icon,val,delta,dir,color){
+  return `<div class="kpi"><div class="bar" style="background:${color}"></div>
+    <div class="lab">${icon}${label}</div>
+    <div class="val">${val}</div>
+    ${delta?`<div class="delta ${dir}">${dir==='up'?I.up:I.down}${delta}</div>`:''}
+  </div>`;
+}
+function statusPill(s){
+  const map={'Payée':'green','Envoyée':'blue','En retard':'red','À payer':'amber','En service':'green','Maintenance':'amber','Arrêt':'red'};
+  return `<span class="pill ${map[s]||'gray'}">${s}</span>`;
+}
+function avatar(name){return `<div class="av" style="background:${poleColor('Bâtiment')}">${initials(name)}</div>`;}
+
+/* stacked bar chart (revenue by pole) */
+function revenueChart(){
+  const max = Math.max(...DB.revenue6m.map(d=>d.b+d.r+d.o));
+  return `<div class="bars">${DB.revenue6m.map(d=>{
+    const tot=d.b+d.r+d.o; const h=v=>`${(v/max*100)}%`;
+    return `<div class="bcol">
+      <div class="bstack" title="${d.m}: ${tot} M F">
+        <div class="seg-b" style="height:${h(d.o)};background:${C.orange}"></div>
+        <div class="seg-b" style="height:${h(d.b)};background:${C.blue};border-radius:0"></div>
+        <div class="seg-b" style="height:${h(d.r)};background:${C.gray};border-radius:0 0 4px 4px"></div>
+      </div>
+      <div class="blab">${d.m}</div>
+    </div>`;
+  }).join('')}</div>
+  <div class="row gap16" style="margin-top:14px;padding-left:4px">
+    <span class="row center gap8" style="font-size:12px"><i style="width:11px;height:11px;border-radius:3px;background:${C.gray};display:inline-block"></i>Routes</span>
+    <span class="row center gap8" style="font-size:12px"><i style="width:11px;height:11px;border-radius:3px;background:${C.blue};display:inline-block"></i>Bâtiment</span>
+    <span class="row center gap8" style="font-size:12px"><i style="width:11px;height:11px;border-radius:3px;background:${C.orange};display:inline-block"></i>Environnement</span>
+  </div>`;
+}
+
+/* donut for expenses */
+function donut(data,size=170){
+  const total=data.reduce((s,d)=>s+d.amount,0);
+  let acc=0; const r=size/2-14, cx=size/2, cy=size/2, circ=2*Math.PI*r;
+  const segs=data.map(d=>{
+    const frac=d.amount/total; const dash=frac*circ;
+    const el=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.color}" stroke-width="22" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-acc}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    acc+=dash; return el;
+  }).join('');
+  return `<svg viewBox="0 0 ${size} ${size}" style="width:${size}px;height:${size}px">${segs}
+    <text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="20" fill="#16181D">${moneyK(total)}</text>
+    <text x="${cx}" y="${cy+14}" text-anchor="middle" font-family="Space Mono" font-size="9.5" fill="#6b7280">TOTAL</text>
+  </svg>`;
+}
+
+/* ============================================================
+   PAGES
+   ============================================================ */
+
+function Dashboard(){
+  const ar = DB.invoices.filter(i=>i.type==='AR');
+  const arTotal = ar.reduce((s,i)=>s+i.amount,0);
+  const late = DB.invoices.filter(i=>i.status==='En retard').reduce((s,i)=>s+i.amount,0);
+  const expTotal = DB.expenses.reduce((s,e)=>s+e.amount,0);
+  const recent = DB.invoices.slice(0,5);
+  return `
+  ${pageHead('Tableau de bord','Vue Direction · Exercice 2026 · Juin',
+    `<button class="btn btn-ghost btn-sm">${I.download} Exporter</button><a href="#/factures" class="btn btn-primary btn-sm">${I.plus} Nouvelle facture</a>`)}
+  <div class="kpis">
+    ${kpi('Chiffre d\'affaires', I.invoice, '<span style="font-size:23px">84.3</span><small> M F</small>','+12.4% vs mai','up',C.blue)}
+    ${kpi('À encaisser (AR)', I.report, moneyK(arTotal),'+8.1%','up',C.green)}
+    ${kpi('En retard', I.expense, moneyK(late),'2 factures','down',C.red)}
+    ${kpi('Dépenses du mois', I.truck, moneyK(expTotal),'-3.2% vs mai','up',C.orange)}
+  </div>
+  <div class="g-2">
+    <div class="card">
+      <div class="card-head"><div><h3>Chiffre d'affaires par pôle</h3><div class="sub">6 derniers mois · en millions F CFA</div></div>
+        <div class="seg"><button class="on">6 mois</button><button>12 mois</button></div></div>
+      <div class="card-pad">${revenueChart()}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Répartition des dépenses</h3></div>
+      <div class="card-pad">
+        <div class="row center gap24">
+          <div>${donut(DB.expenses)}</div>
+          <div class="legend grow">
+            ${DB.expenses.map(e=>`<div class="li"><span class="sw" style="background:${e.color}"></span>${e.cat}<span class="amt">${moneyK(e.amount)}</span></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="height:18px"></div>
+  <div class="g-2">
+    <div class="card">
+      <div class="card-head"><h3>Factures récentes</h3><a href="#/factures" class="btn btn-ghost btn-sm">Tout voir</a></div>
+      <table>
+        <thead><tr><th>Réf.</th><th>Tiers</th><th>Type</th><th class="num">Montant</th><th>Statut</th></tr></thead>
+        <tbody>${recent.map(i=>`<tr onclick="navigate('/facture?id=${i.id}')">
+          <td class="mono" style="font-weight:700">${i.id}</td>
+          <td>${i.party}</td>
+          <td><span class="pill ${i.type==='AR'?'blue':'gray'}">${i.type}</span></td>
+          <td class="num" style="font-weight:700">${money(i.amount)}</td>
+          <td>${statusPill(i.status)}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Activité terrain — aujourd'hui</h3><a href="#/mobile" class="pill blue">Live</a></div>
+      <div class="card-pad">
+        <div class="lrow"><div class="ic" style="background:#eef0f3;color:${C.gray}">${I.dig}</div><div class="grow"><div class="ti">Route RN1 — Tsévié</div><div class="de">2 140 t évacuées · 38 rotations</div></div><span class="pill green">Actif</span></div>
+        <div class="lrow"><div class="ic" style="background:#e8f0fc;color:${C.blue}">${I.build}</div><div class="grow"><div class="ti">Résidence Les Palmiers</div><div class="de">Coulage dalle R+2 · 340 m²</div></div><span class="pill green">Actif</span></div>
+        <div class="lrow"><div class="ic" style="background:#fdf3e0;color:${C.orange}">${I.leaf}</div><div class="grow"><div class="ti">Centre tri — Agoè</div><div class="de">640 t triées · 12 bennes</div></div><span class="pill green">Actif</span></div>
+        <div class="lrow"><div class="ic" style="background:#fdeaea;color:${C.red}">${I.truck}</div><div class="grow"><div class="ti">TG-7710 BC — Citerne</div><div class="de">Immobilisée · maintenance</div></div><span class="pill amber">Pause</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function Invoices(q){
+  const filter = q.f||'all';
+  let inv = DB.invoices;
+  if(filter==='ar') inv=inv.filter(i=>i.type==='AR');
+  if(filter==='ap') inv=inv.filter(i=>i.type==='AP');
+  if(filter==='late') inv=inv.filter(i=>i.status==='En retard');
+  const arTot=DB.invoices.filter(i=>i.type==='AR').reduce((s,i)=>s+i.amount,0);
+  const apTot=DB.invoices.filter(i=>i.type==='AP').reduce((s,i)=>s+i.amount,0);
+  const seg=(v,l)=>`<a href="#/factures?f=${v}" class="${filter===v?'on':''}" style="padding:6px 13px;border-radius:7px;font-size:12.5px;font-weight:600;${filter===v?'background:#fff;color:#16181D;box-shadow:0 1px 2px rgba(0,0,0,.06)':'color:#6b7280'}">${l}</a>`;
+  return `
+  ${pageHead('Factures','Clients (AR) & fournisseurs (AP) · Juin 2026',
+    `<button class="btn btn-ghost btn-sm">${I.download} Exporter</button><button class="btn btn-primary btn-sm">${I.plus} Nouvelle facture</button>`)}
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+    ${kpi('Total à encaisser (AR)',I.invoice,moneyK(arTot),null,null,C.blue)}
+    ${kpi('Total à payer (AP)',I.expense,moneyK(apTot),null,null,C.orange)}
+    ${kpi('En retard',I.report,moneyK(DB.invoices.filter(i=>i.status==='En retard').reduce((s,i)=>s+i.amount,0)),'2 factures','down',C.red)}
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div class="seg">${seg('all','Toutes')}${seg('ar','Clients AR')}${seg('ap','Fournisseurs AP')}${seg('late','En retard')}</div>
+      <div class="sub">${inv.length} facture(s)</div>
+    </div>
+    <table>
+      <thead><tr><th>Réf.</th><th>Tiers</th><th>Pôle</th><th>Émise</th><th>Échéance</th><th class="num">Montant</th><th>Statut</th></tr></thead>
+      <tbody>${inv.map(i=>`<tr onclick="navigate('/facture?id=${i.id}')">
+        <td class="mono" style="font-weight:700">${i.id}</td>
+        <td><div class="who-cell"><span class="pill ${i.type==='AR'?'blue':'gray'}">${i.type}</span>${i.party}</div></td>
+        <td><span class="row center gap8"><i style="width:9px;height:9px;border-radius:50%;background:${i.color};display:inline-block"></i>${i.pole}</span></td>
+        <td class="mono" style="color:#6b7280">${i.date}</td>
+        <td class="mono" style="color:#6b7280">${i.due}</td>
+        <td class="num" style="font-weight:700">${money(i.amount)}</td>
+        <td>${statusPill(i.status)}</td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+function InvoiceDetail(q){
+  const inv = DB.invoices.find(i=>i.id===q.id) || DB.invoices[0];
+  const lines=[
+    {d:'Terrassement et nivellement — tronçon 0+000 à 1+200',qty:1200,pu:8500,u:'ml'},
+    {d:'Évacuation déblais (transport benne 16t)',qty:840,pu:4200,u:'t'},
+    {d:'Couche de fondation grave concassée 0/31',qty:1,pu:3960000,u:'forf.'},
+  ];
+  const sub=lines.reduce((s,l)=>s+l.qty*l.pu,0);
+  const tva=Math.round(sub*0.18);
+  return `
+  <a href="#/factures" class="btn btn-ghost btn-sm" style="margin-bottom:16px">${I.back} Retour aux factures</a>
+  ${pageHead('Facture '+inv.id, inv.party+' · '+inv.pole,
+    `<button class="btn btn-ghost btn-sm">${I.print} Imprimer</button><button class="btn btn-ghost btn-sm">${I.download} PDF</button>${inv.type==='AR'&&inv.status!=='Payée'?'<button class="btn btn-green btn-sm">Marquer payée</button>':''}`)}
+  <div class="detail-grid">
+    <div class="card">
+      <div class="card-pad">
+        <div class="row between center" style="margin-bottom:20px">
+          <div class="row center gap12">
+            <div style="width:42px;height:42px;border-radius:11px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="logo.png" style="width:36px;height:36px;object-fit:contain"></div>
+            <div><div style="font-weight:900;font-size:16px">ANANDA Sarl</div><div class="mono" style="font-size:11px;color:#6b7280">Bâtiment · Routes · Environnement</div></div>
+          </div>
+          ${statusPill(inv.status)}
+        </div>
+        <div class="g-2e" style="gap:24px;margin-bottom:18px">
+          <div><div class="tag-kicker">Facturé à</div><div style="font-weight:700;margin-top:4px">${inv.party}</div><div style="color:#6b7280;font-size:13px">Lomé, Togo</div></div>
+          <div style="text-align:right">
+            <div class="row between" style="font-size:13px"><span style="color:#6b7280">Réf.</span><b class="mono">${inv.id}</b></div>
+            <div class="row between" style="font-size:13px"><span style="color:#6b7280">Émise</span><span class="mono">${inv.date} 2026</span></div>
+            <div class="row between" style="font-size:13px"><span style="color:#6b7280">Échéance</span><span class="mono">${inv.due} 2026</span></div>
+          </div>
+        </div>
+        <table style="border:1px solid var(--line-soft);border-radius:10px;overflow:hidden">
+          <thead><tr><th>Désignation</th><th class="num">Qté</th><th class="num">P.U.</th><th class="num">Total</th></tr></thead>
+          <tbody>${lines.map(l=>`<tr style="cursor:default"><td>${l.d}</td><td class="num">${FMT.format(l.qty)} ${l.u}</td><td class="num">${FMT.format(l.pu)}</td><td class="num" style="font-weight:700">${money(l.qty*l.pu)}</td></tr>`).join('')}</tbody>
+        </table>
+        <div class="col" style="align-items:flex-end;gap:6px;margin-top:16px;padding-right:4px">
+          <div class="row between" style="width:240px;font-size:13px"><span style="color:#6b7280">Sous-total HT</span><span class="mono">${money(sub)}</span></div>
+          <div class="row between" style="width:240px;font-size:13px"><span style="color:#6b7280">TVA 18%</span><span class="mono">${money(tva)}</span></div>
+          <div class="row between center" style="width:240px;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px"><span style="font-weight:800">Total TTC</span><span class="mono" style="font-weight:900;font-size:17px;color:${C.blue}">${money(sub+tva)}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col gap16">
+      <div class="card card-pad" style="background:var(--blue);color:#fff">
+        <div style="font-size:12px;opacity:.8;font-family:'Space Mono',monospace;letter-spacing:.08em">MONTANT TTC</div>
+        <div style="font-size:30px;font-weight:900;margin:6px 0">${money(sub+tva)}</div>
+        ${inv.type==='AR'?`<button class="btn" style="background:#fff;color:var(--blue);width:100%;justify-content:center;margin-top:8px">Enregistrer le paiement</button>`:`<button class="btn" style="background:rgba(255,255,255,.16);color:#fff;width:100%;justify-content:center;margin-top:8px">Programmer le règlement</button>`}
+      </div>
+      <div class="card">
+        <div class="card-head"><h3 style="font-size:14px">Suivi</h3></div>
+        <div class="card-pad">
+          <div class="lrow"><div class="ic" style="background:#e8f0fc;color:${C.blue}">${I.doc}</div><div class="grow"><div class="ti">Facture créée</div><div class="de mono">${inv.date} 2026 · ${DB.user.name}</div></div></div>
+          <div class="lrow"><div class="ic" style="background:#e7f6ee;color:${C.ok}">${I.invoice}</div><div class="grow"><div class="ti">Envoyée au client</div><div class="de mono">${inv.date} 2026</div></div></div>
+          ${inv.status==='En retard'?`<div class="lrow"><div class="ic" style="background:#fdeaea;color:${C.red}">${I.bell}</div><div class="grow"><div class="ti">Relance envoyée</div><div class="de mono">Échéance dépassée</div></div></div>`:''}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function Reports(){
+  return `
+  ${pageHead('Rapports comptables','Synthèse mensuelle · Juin 2026',
+    `<div class="seg"><button class="on">Mois</button><button>Trimestre</button><button>Année</button></div><button class="btn btn-ghost btn-sm">${I.download} Exporter</button>`)}
+  <div class="kpis">
+    ${kpi('Produits',I.up,'<span style="font-size:23px">61.2</span><small> M</small>','+9.0%','up',C.green)}
+    ${kpi('Charges',I.down,'<span style="font-size:23px">52.7</span><small> M</small>','-1.4%','up',C.red)}
+    ${kpi('Résultat net',I.report,'<span style="font-size:23px">8.5</span><small> M</small>','marge 13.9%','up',C.blue)}
+    ${kpi('Trésorerie',I.invoice,'<span style="font-size:23px">22.1</span><small> M</small>','+4.3 M','up',C.orange)}
+  </div>
+  <div class="g-2">
+    <div class="card">
+      <div class="card-head"><div><h3>Produits vs charges</h3><div class="sub">6 derniers mois · M F CFA</div></div></div>
+      <div class="card-pad">
+        <div class="bars" style="height:200px">${[['Jan',48,44],['Fév',52,49],['Mar',58,51],['Avr',55,53],['Mai',56,53],['Juin',61,52]].map(([m,p,ch])=>{
+          const max=65;
+          return `<div class="bcol"><div class="row gap8" style="height:100%;align-items:flex-end;width:100%;max-width:46px">
+            <div class="seg-b" style="width:50%;height:${p/max*100}%;background:${C.green};border-radius:4px 4px 0 0"></div>
+            <div class="seg-b" style="width:50%;height:${ch/max*100}%;background:${C.red};border-radius:4px 4px 0 0"></div>
+          </div><div class="blab">${m}</div></div>`;
+        }).join('')}</div>
+        <div class="row gap16" style="margin-top:14px">
+          <span class="row center gap8" style="font-size:12px"><i style="width:11px;height:11px;border-radius:3px;background:${C.green};display:inline-block"></i>Produits</span>
+          <span class="row center gap8" style="font-size:12px"><i style="width:11px;height:11px;border-radius:3px;background:${C.red};display:inline-block"></i>Charges</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Résultat par pôle</h3></div>
+      <div class="card-pad col gap16">
+        ${[['Routes & Terrassement',44,C.gray,68],['Bâtiment',39,C.blue,55],['Environnement',15,C.orange,42]].map(([n,v,c,p])=>`
+        <div><div class="row between" style="margin-bottom:6px"><span style="font-weight:600;font-size:13.5px">${n}</span><span class="mono" style="font-weight:700">${v} M</span></div>
+          <div class="prog"><span style="width:${p}%;background:${c}"></span></div>
+          <div class="row between" style="margin-top:4px"><span class="de" style="font-size:11px;color:#6b7280">Marge ${p>60?'forte':p>50?'correcte':'à surveiller'}</span><span class="de mono" style="font-size:11px;color:#6b7280">${p}%</span></div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function Payroll(){
+  const brut=DB.payroll.reduce((s,p)=>s+p.brut,0);
+  const net=DB.payroll.reduce((s,p)=>s+p.net,0);
+  return `
+  ${pageHead('Paie — bulletins du mois','Juin 2026 · '+DB.payroll.length+' salariés',
+    `<button class="btn btn-ghost btn-sm">${I.download} Export DUE</button><button class="btn btn-primary btn-sm">${I.plus} Générer les bulletins</button>`)}
+  <div class="kpis">
+    ${kpi('Masse salariale brute',I.pay,moneyK(brut),null,null,C.blue)}
+    ${kpi('Net à payer',I.invoice,moneyK(net),null,null,C.green)}
+    ${kpi('Charges sociales',I.report,moneyK(brut-net),'CNSS + IRPP',null,C.orange)}
+    ${kpi('Effectif',I.prod,DB.payroll.length+'','+1 ce mois','up',C.gray)}
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Bulletins · Juin 2026</h3><span class="pill amber">À valider</span></div>
+    <table>
+      <thead><tr><th>Salarié</th><th>Poste</th><th>Pôle</th><th class="num">Brut</th><th class="num">Net</th><th></th></tr></thead>
+      <tbody>${DB.payroll.map(p=>`<tr onclick="navigate('/bulletin?n=${encodeURIComponent(p.name)}')">
+        <td><div class="who-cell"><div class="av" style="background:${poleColor(p.pole)}">${initials(p.name)}</div><b>${p.name}</b></div></td>
+        <td style="color:#6b7280">${p.role}</td>
+        <td><span class="row center gap8"><i style="width:9px;height:9px;border-radius:50%;background:${poleColor(p.pole)};display:inline-block"></i>${p.pole}</span></td>
+        <td class="num">${money(p.brut)}</td>
+        <td class="num" style="font-weight:700">${money(p.net)}</td>
+        <td class="num"><span class="pill blue">Voir</span></td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+function Payslip(q){
+  const p = DB.payroll.find(x=>x.name===q.n) || DB.payroll[0];
+  const cnss=Math.round(p.brut*0.0968), irpp=p.brut-p.net-cnss;
+  return `
+  <a href="#/paie" class="btn btn-ghost btn-sm" style="margin-bottom:16px">${I.back} Retour aux bulletins</a>
+  ${pageHead('Bulletin de paie',p.name+' · Juin 2026',
+    `<button class="btn btn-ghost btn-sm">${I.print} Imprimer</button><button class="btn btn-ghost btn-sm">${I.download} PDF</button>`)}
+  <div class="detail-grid">
+    <div class="card">
+      <div class="card-pad">
+        <div class="row between center" style="border-bottom:1px solid var(--line-soft);padding-bottom:16px;margin-bottom:16px">
+          <div class="who-cell"><div class="av" style="width:46px;height:46px;font-size:16px;background:${poleColor(p.pole)}">${initials(p.name)}</div>
+            <div><div style="font-weight:800;font-size:16px">${p.name}</div><div style="color:#6b7280;font-size:13px">${p.role} · ${p.pole}</div></div></div>
+          <div style="text-align:right" class="mono"><div style="font-size:11px;color:#6b7280">PÉRIODE</div><div style="font-weight:700">Juin 2026</div></div>
+        </div>
+        <div class="section-divider"><span class="lbl">Gains</span><span class="ln"></span></div>
+        <div class="col gap8" style="margin-bottom:16px">
+          <div class="row between" style="font-size:13.5px"><span>Salaire de base</span><span class="mono">${money(p.brut*0.82)}</span></div>
+          <div class="row between" style="font-size:13.5px"><span>Prime de chantier</span><span class="mono">${money(p.brut*0.12)}</span></div>
+          <div class="row between" style="font-size:13.5px"><span>Indemnité transport</span><span class="mono">${money(p.brut*0.06)}</span></div>
+          <div class="row between" style="font-size:14px;font-weight:700;border-top:1px solid var(--line-soft);padding-top:8px"><span>Total brut</span><span class="mono">${money(p.brut)}</span></div>
+        </div>
+        <div class="section-divider"><span class="lbl">Retenues</span><span class="ln"></span></div>
+        <div class="col gap8">
+          <div class="row between" style="font-size:13.5px"><span>CNSS (9.68%)</span><span class="mono" style="color:${C.danger}">−${money(cnss)}</span></div>
+          <div class="row between" style="font-size:13.5px"><span>IRPP</span><span class="mono" style="color:${C.danger}">−${money(irpp)}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card card-pad" style="background:var(--blue);color:#fff;align-self:start">
+      <div style="font-size:12px;opacity:.8;font-family:'Space Mono',monospace;letter-spacing:.08em">NET À PAYER</div>
+      <div style="font-size:32px;font-weight:900;margin:8px 0">${money(p.net)}</div>
+      <div style="font-size:12px;opacity:.85;border-top:1px solid rgba(255,255,255,.2);padding-top:12px;margin-top:6px">Virement · fin de mois<br>Réf. PAIE-${initials(p.name)}-0626</div>
+      <button class="btn" style="background:#fff;color:var(--blue);width:100%;justify-content:center;margin-top:16px">Valider le bulletin</button>
+    </div>
+  </div>`;
+}
+
+function Productivity(){
+  return `
+  ${pageHead('Productivité employés','Indicateurs chantier · Juin 2026',
+    `<div class="seg"><button class="on">Juin</button><button>Mai</button></div>`)}
+  <div class="kpis">
+    ${kpi('Mètres linéaires',I.prod,'<span style="font-size:23px">22 460</span><small> ml</small>','+6.2%','up',C.gray)}
+    ${kpi('Tonnage déplacé',I.truck,'<span style="font-size:23px">8 220</span><small> t</small>','+11%','up',C.blue)}
+    ${kpi('Jours travaillés',I.dash,'114','5 employés',null,C.orange)}
+    ${kpi('Rendement moy.',I.report,'<span style="font-size:23px">94</span><small>%</small>','objectif 90%','up',C.green)}
+  </div>
+  <div class="g-2">
+    <div class="card">
+      <div class="card-head"><h3>Production par employé</h3><span class="sub">Tonnage · ml</span></div>
+      <table>
+        <thead><tr><th>Employé</th><th>Pôle</th><th class="num">ml</th><th class="num">Tonnes</th><th class="num">Jours</th><th>Rendement</th></tr></thead>
+        <tbody>${DB.productivity.map(p=>{
+          const rend=Math.min(100,Math.round((p.jours/22)*100));
+          return `<tr style="cursor:default"><td><div class="who-cell"><div class="av" style="background:${poleColor(p.pole)}">${initials(p.name)}</div><b>${p.name}</b></div></td>
+          <td><span class="row center gap8"><i style="width:9px;height:9px;border-radius:50%;background:${poleColor(p.pole)};display:inline-block"></i>${p.pole}</span></td>
+          <td class="num">${p.ml?FMT.format(p.ml):'—'}</td>
+          <td class="num">${p.tonnes?FMT.format(p.tonnes):(p.m2?p.m2+' m²':'—')}</td>
+          <td class="num">${p.jours}</td>
+          <td style="width:120px"><div class="prog"><span style="width:${rend}%;background:${poleColor(p.pole)}"></span></div></td></tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Rendement par pôle</h3></div>
+      <div class="card-pad col gap16">
+        ${[['Routes',92,C.gray],['Bâtiment',88,C.blue],['Environnement',95,C.orange]].map(([n,v,c])=>`
+        <div><div class="row between" style="margin-bottom:6px"><span style="font-weight:600;font-size:13.5px">${n}</span><span class="mono" style="font-weight:700">${v}%</span></div>
+        <div class="prog" style="height:10px"><span style="width:${v}%;background:${c}"></span></div></div>`).join('')}
+        <div style="background:var(--bg);border-radius:10px;padding:14px;margin-top:6px">
+          <div class="tag-kicker">Note</div>
+          <div style="font-size:13px;color:var(--ink-soft);margin-top:4px">Le pôle Environnement dépasse l'objectif grâce à l'augmentation des rotations de tri à Agoè.</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function Expenses(){
+  const total=DB.expenses.reduce((s,e)=>s+e.amount,0);
+  return `
+  ${pageHead('Dépenses','Ventilation des charges · Juin 2026',
+    `<button class="btn btn-ghost btn-sm">${I.download} Exporter</button><button class="btn btn-primary btn-sm">${I.plus} Saisir une dépense</button>`)}
+  <div class="g-2">
+    <div class="card">
+      <div class="card-head"><h3>Répartition par catégorie</h3><span class="sub">Total ${moneyK(total)}</span></div>
+      <div class="card-pad row center gap24">
+        <div>${donut(DB.expenses,180)}</div>
+        <div class="legend grow">${DB.expenses.map(e=>`<div class="li"><span class="sw" style="background:${e.color}"></span>${e.cat}<span class="amt">${moneyK(e.amount)} · ${e.pct}%</span></div>`).join('')}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Détail des dépenses</h3></div>
+      <table>
+        <thead><tr><th>Catégorie</th><th>Pôle</th><th class="num">Montant</th><th class="num">Part</th></tr></thead>
+        <tbody>${DB.expenses.map(e=>`<tr style="cursor:default"><td><div class="who-cell"><span class="sw" style="background:${e.color};width:11px;height:11px;border-radius:3px"></span><b>${e.cat}</b></div></td>
+        <td style="color:#6b7280">Multi-pôle</td>
+        <td class="num" style="font-weight:700">${money(e.amount)}</td>
+        <td class="num">${e.pct}%</td></tr>`).join('')}
+        <tr style="cursor:default;background:#fafbfd"><td colspan="2" style="font-weight:800">Total</td><td class="num" style="font-weight:900">${money(total)}</td><td class="num">100%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function Fleet(){
+  const inService=DB.trucks.filter(t=>t.status==='En service').length;
+  return `
+  ${pageHead('Flotte — camions',DB.trucks.length+' véhicules · '+inService+' en service',
+    `<button class="btn btn-ghost btn-sm">Carnet d'entretien</button><button class="btn btn-primary btn-sm">${I.plus} Ajouter un véhicule</button>`)}
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+    ${kpi('En service',I.truck,inService+' / '+DB.trucks.length,null,null,C.green)}
+    ${kpi('En maintenance',I.expense,'1','TG-7710 BC',null,C.orange)}
+    ${kpi('Km total flotte',I.dash,'711 000','ce mois +18 400','up',C.gray)}
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Véhicules</h3><div class="sub">Bennes · citernes · plateaux</div></div>
+    <table>
+      <thead><tr><th>Immatriculation</th><th>Type</th><th>Pôle</th><th class="num">Kilométrage</th><th>Statut</th></tr></thead>
+      <tbody>${DB.trucks.map(t=>`<tr style="cursor:default">
+        <td><div class="who-cell"><div class="ic" style="width:34px;height:34px;border-radius:9px;background:${t.color}18;color:${t.color};display:flex;align-items:center;justify-content:center">${I.truck}</div><b class="mono">${t.id}</b></div></td>
+        <td>${t.type}</td>
+        <td><span class="row center gap8"><i style="width:9px;height:9px;border-radius:50%;background:${t.color};display:inline-block"></i>${t.pole}</span></td>
+        <td class="num">${FMT.format(t.km)} km</td>
+        <td>${statusPill(t.status)}</td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+function Materials(){
+  return `
+  ${pageHead('Mouvements de matériaux / stock','Entrées & sorties · Juin 2026',
+    `<button class="btn btn-ghost btn-sm">${I.download} Exporter</button><button class="btn btn-primary btn-sm">${I.plus} Nouveau mouvement</button>`)}
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+    ${kpi('Entrées du mois',I.up,'5 988 t','+12%','up',C.green)}
+    ${kpi('Sorties du mois',I.down,'2 887 t','vers chantiers',null,C.orange)}
+    ${kpi('Stock disponible',I.box,'3 101 t','5 matériaux',null,C.blue)}
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Stock par matériau</h3></div>
+    <table>
+      <thead><tr><th>Matériau</th><th class="num">Entrées</th><th class="num">Sorties</th><th class="num">Disponible</th><th>Niveau</th></tr></thead>
+      <tbody>${DB.materials.map(m=>{
+        const dispo=m.in-m.out; const lvl=Math.round(dispo/m.in*100);
+        return `<tr style="cursor:default">
+        <td><div class="who-cell"><div class="ic" style="width:34px;height:34px;border-radius:9px;background:${m.color}18;color:${m.color};display:flex;align-items:center;justify-content:center">${I.box}</div><b>${m.name}</b></div></td>
+        <td class="num" style="color:${C.ok}">+${FMT.format(m.in)} ${m.unit}</td>
+        <td class="num" style="color:${C.danger}">−${FMT.format(m.out)} ${m.unit}</td>
+        <td class="num" style="font-weight:700">${FMT.format(dispo)} ${m.unit}</td>
+        <td style="width:130px"><div class="prog"><span style="width:${lvl}%;background:${lvl<25?C.danger:lvl<50?C.orange:C.ok}"></span></div></td>
+      </tr>`;}).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+/* ============================================================
+   MOBILE FIELD (terrain — chef de chantier)
+   ============================================================ */
+function MobileField(){
+  return `
+  <div style="min-height:100vh;background:var(--bg);display:flex;flex-direction:column">
+    <div class="pub-top">
+      <div class="brand" style="border:none;padding:0"><div class="mark" style="width:34px;height:34px"><img src="logo.png" alt=""></div>
+        <div><div class="name" style="color:#16181D">ANANDA <b style="color:var(--orange)">Sarl</b></div><div class="sub" style="color:#6b7280">MOBILE TERRAIN · CHEF DE CHANTIER</div></div></div>
+      <div class="links"><a href="#/dashboard">← Retour gestion</a></div>
+    </div>
+    <div style="padding:32px 24px;flex:1">
+      <div style="text-align:center;max-width:760px;margin:0 auto 28px">
+        <div class="tag-kicker">07 · Mobile terrain</div>
+        <h2 style="font-size:24px;font-weight:900;margin:8px 0 4px">Saisie sur chantier</h2>
+        <p style="color:var(--muted)">Bordereaux, production du jour et vue chantier — optimisés pour le téléphone du chef de chantier.</p>
+      </div>
+      <div class="mobile-stage">
+        ${phoneBordereau()}
+        ${phoneProduction()}
+        ${phoneChantier()}
+      </div>
+    </div>
+  </div>`;
+}
+function mtab(active){
+  const t=(ic,on)=>`<a class="${on?'on':''}">${ic}</a>`;
+  return `<div class="mtab">${t(I.home,active==='home')}${t(I.list,active==='list')}${t(I.prod,active==='prod')}${t(I.user,active==='user')}</div>`;
+}
+function phoneBordereau(){
+  return `<div><div class="phone"><div class="scr">
+    <div class="mhead"><div class="t">Nouveau bordereau</div><div class="s">Route RN1 — Tsévié · 25/06</div></div>
+    <div class="mbody">
+      <div class="mfield"><label>Chantier</label><select><option>Route RN1 — Tsévié</option><option>Résidence Les Palmiers</option><option>Centre tri — Agoè</option></select></div>
+      <div class="mfield"><label>Matériau</label><select><option>Gravier 0/31</option><option>Sable</option><option>Bitume</option></select></div>
+      <div class="mfield"><label>Camion</label><select><option>TG-4821 AB — Benne 16t</option><option>TG-5512 BA — Benne 8t</option></select></div>
+      <div class="mfield"><label>Tonnage (t)</label>
+        <div class="stepper"><button>−</button><div class="v">16</div><button>+</button></div></div>
+      <div class="mfield"><label>Rotations</label>
+        <div class="stepper"><button>−</button><div class="v">3</div><button>+</button></div></div>
+    </div>
+    <div class="mfoot"><button class="bigbtn">Enregistrer le bordereau</button></div>
+    ${mtab('list')}
+  </div></div><div class="phone-label">Mobile — saisie bordereau</div></div>`;
+}
+function phoneProduction(){
+  return `<div><div class="phone"><div class="scr">
+    <div class="mhead" style="background:var(--ink)"><div class="t">Production — aujourd'hui</div><div class="s">25 juin 2026 · 3 chantiers</div></div>
+    <div class="mbody">
+      <div class="mstat">
+        <div class="ms"><div class="n" style="color:${C.gray}">2 140</div><div class="l">Tonnes évacuées</div></div>
+        <div class="ms"><div class="n" style="color:${C.blue}">1 200</div><div class="l">m² coulés</div></div>
+        <div class="ms"><div class="n" style="color:${C.orange}">38</div><div class="l">Rotations</div></div>
+        <div class="ms"><div class="n" style="color:${C.green}">6.5</div><div class="l">Heures engin</div></div>
+      </div>
+      <div class="card" style="box-shadow:none;margin-bottom:10px"><div class="card-pad" style="padding:13px">
+        <div class="row between center"><div><div style="font-weight:700;font-size:13px">RN1 — Tsévié</div><div class="de" style="font-size:11.5px;color:#6b7280">Terrassement</div></div><span class="pill green">Actif</span></div>
+        <div class="prog" style="margin-top:10px"><span style="width:72%;background:${C.gray}"></span></div>
+      </div></div>
+      <div class="card" style="box-shadow:none"><div class="card-pad" style="padding:13px">
+        <div class="row between center"><div><div style="font-weight:700;font-size:13px">Les Palmiers</div><div class="de" style="font-size:11.5px;color:#6b7280">Dalle R+2</div></div><span class="pill green">Actif</span></div>
+        <div class="prog" style="margin-top:10px"><span style="width:58%;background:${C.blue}"></span></div>
+      </div></div>
+    </div>
+    <div class="mfoot"><button class="bigbtn green">Valider la journée</button></div>
+    ${mtab('prod')}
+  </div></div><div class="phone-label">Mobile — production du jour</div></div>`;
+}
+function phoneChantier(){
+  return `<div><div class="phone"><div class="scr">
+    <div class="mhead" style="background:var(--orange);color:#3a2c00"><div class="t">Chantier — Route RN1</div><div class="s" style="color:#7a5e10">Tsévié · Pôle Routes</div></div>
+    <div class="mbody">
+      <div class="mstat">
+        <div class="ms"><div class="n">1 240</div><div class="l">ml réalisés</div></div>
+        <div class="ms"><div class="n">26</div><div class="l">Jours actifs</div></div>
+        <div class="ms"><div class="n">8</div><div class="l">Personnel</div></div>
+        <div class="ms"><div class="n">620 L</div><div class="l">Carburant</div></div>
+      </div>
+      <div class="section-divider"><span class="lbl">Équipe du jour</span><span class="ln"></span></div>
+      <div class="lrow" style="padding:9px 0"><div class="av" style="background:${C.gray}">KM</div><div class="grow"><div class="ti" style="font-size:13px">K. Mensah</div><div class="de" style="font-size:11px">Chef de chantier</div></div><span class="pill green">Présent</span></div>
+      <div class="lrow" style="padding:9px 0"><div class="av" style="background:${C.gray}">ED</div><div class="grow"><div class="ti" style="font-size:13px">E. Doe</div><div class="de" style="font-size:11px">Conducteur engin</div></div><span class="pill green">Présent</span></div>
+      <div class="lrow" style="padding:9px 0"><div class="av" style="background:${C.blue}">PA</div><div class="grow"><div class="ti" style="font-size:13px">P. Amegan</div><div class="de" style="font-size:11px">Manœuvre</div></div><span class="pill amber">Retard</span></div>
+    </div>
+    ${mtab('home')}
+  </div></div><div class="phone-label">Mobile — vue chantier</div></div>`;
+}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+let loginRole='direction';
+function Login(){
+  const roles=[['direction','Direction','Vue globale & finances'],['compta','Comptabilité','Factures & paie'],['chef','Chef de chantier','Mobile terrain'],['rh','RH','Paie & effectifs']];
+  return `
+  <div class="login-wrap">
+    <div class="login-left">
+      <div class="lbrand"><div class="m"><img src="logo.png" alt=""></div><div><div style="font-weight:900;font-size:18px">ANANDA <span style="color:var(--orange)">Sarl</span></div><div class="mono" style="font-size:11px;color:#8a92a1;letter-spacing:.08em">CONSTRUIRE ENSEMBLE</div></div></div>
+      <div>
+        <div class="tag-kicker" style="color:var(--orange)">Espace gestion</div>
+        <h2>Une marque,<br>trois métiers,<br>une exigence.</h2>
+        <div class="three">
+          <div class="it"><span class="d" style="background:${C.gray}"></span>Routes & Terrassement</div>
+          <div class="it"><span class="d" style="background:${C.blue}"></span>Bâtiment</div>
+          <div class="it"><span class="d" style="background:${C.orange}"></span>Environnement</div>
+        </div>
+      </div>
+      <div class="foot">Rue Afowuime 143, Bd. Jean Paul II · BP 4965 — Lomé, Togo<br>+228 70 45 87 40 · +228 90 05 84</div>
+    </div>
+    <div class="login-right">
+      <div class="login-card">
+        <h3>Connexion</h3>
+        <p class="s">Accédez à votre tableau de bord selon votre rôle.</p>
+        <div class="role-grid">${roles.map(([k,t,d])=>`<button class="${loginRole===k?'on':''}" onclick="setRole('${k}')">${t}<small>${d}</small></button>`).join('')}</div>
+        <div class="field"><label>Identifiant</label><input value="a.koffi" placeholder="prenom.nom"></div>
+        <div class="field"><label>Mot de passe</label><input type="password" value="········"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:6px" onclick="navigate('/dashboard')">Se connecter</button>
+        <div class="row between" style="margin-top:14px;font-size:12.5px;color:var(--muted)">
+          <a href="#/site" style="color:var(--blue);font-weight:600">← Site public</a>
+          <a href="#/mobile" style="color:var(--blue);font-weight:600">Accès mobile terrain →</a>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function setRole(r){loginRole=r;router();}
+
+/* ============================================================
+   PUBLIC SITE
+   ============================================================ */
+function PublicSite(){
+  return `
+  <div style="background:var(--bg);min-height:100vh">
+    <div class="pub-top">
+      <div class="brand" style="border:none;padding:0"><div class="mark" style="width:36px;height:36px"><img src="logo.png" alt=""></div>
+        <div><div class="name" style="color:#16181D;font-size:16px">ANANDA <b style="color:var(--orange)">Sarl</b></div></div></div>
+      <div class="links"><a class="active">Accueil</a></div>
+      <a href="#/login" class="btn btn-dark btn-sm" style="margin-left:auto">Connexion</a>
+    </div>
+    <div class="hero">
+      <div class="inner">
+        <div class="kick">Bâtiment · Routes & Terrassement · Environnement</div>
+        <h1>Nous construisons le Togo, ensemble.</h1>
+        <p>Entreprise familiale de construction. Du gros œuvre à la gestion durable des déchets — trois métiers, une même exigence de qualité sur chaque chantier.</p>
+        <div class="row gap12">
+          <a href="#/login" class="btn btn-primary">Espace gestion</a>
+          <a class="btn btn-ghost">Nos réalisations</a>
+        </div>
+        <div class="stats">
+          <div class="st"><div class="n">120+</div><div class="l">CHANTIERS LIVRÉS</div></div>
+          <div class="st"><div class="n">15 ans</div><div class="l">D'EXPÉRIENCE</div></div>
+          <div class="st"><div class="n">98%</div><div class="l">SATISFACTION</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="poles">
+      <h2>Nos trois pôles</h2>
+      <div class="ps">Chaque métier, sa couleur, son savoir-faire.</div>
+      <div class="pole-grid">
+        <div class="pole"><div class="ic" style="background:${C.gray}22;color:${C.gray}">${I.dig}</div><div class="tag-kicker">Pôle 01 · Gris</div><h3>Routes & Terrassement</h3><p>Travaux publics, voirie, terrassement et engins de chantier. Robustesse et maîtrise du gros œuvre.</p></div>
+        <div class="pole"><div class="ic" style="background:${C.blue}18;color:${C.blue}">${I.build}</div><div class="tag-kicker">Pôle 02 · Bleu</div><h3>Bâtiment</h3><p>Construction commerciale et résidentielle, du logement individuel aux ensembles tertiaires.</p></div>
+        <div class="pole"><div class="ic" style="background:${C.orange}22;color:#c8860f">${I.leaf}</div><div class="tag-kicker">Pôle 03 · Orange</div><h3>Environnement & Déchets</h3><p>Gestion et valorisation des déchets, propreté et engagement durable au service du territoire.</p></div>
+      </div>
+    </div>
+    <div class="pub-foot">
+      <div class="ft-band"><div style="flex:1;background:${C.blue}"></div><div style="flex:1;background:${C.red}"></div><div style="flex:1;background:${C.orange}"></div></div>
+      <div style="color:#fff;font-weight:800;margin-bottom:6px">ANANDA Sarl</div>
+      <div>Rue Afowuime 143, Bd. Jean Paul II · BP 4965 — Lomé, Togo · +228 70 45 87 40</div>
+      <div style="margin-top:10px;font-family:'Space Mono',monospace;font-size:11px;color:#6c7484">Bâtiment — Routes & Terrassement — Environnement · Édition 2026</div>
+      <div style="margin-top:22px;display:flex;align-items:center;justify-content:center;gap:24px;border-top:1px solid rgba(255,255,255,.1);padding-top:20px">
+        <a href="mailto:contact@ananda-tg.com" style="color:#9aa3b2;font-size:13px;font-weight:600;text-decoration:none;transition:.12s" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#9aa3b2'">Contact</a>
+        <a href="#/login" style="display:inline-flex;align-items:center;gap:7px;background:var(--blue);color:#fff;font-weight:700;font-size:13px;padding:9px 18px;border-radius:10px;text-decoration:none">Connexion espace gestion →</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- boot ---------- */
+router();
+</script>
+</body>
+</html>
