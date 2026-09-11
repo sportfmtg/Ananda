@@ -272,22 +272,64 @@ td.num,th.num{text-align:right;font-family:'Space Mono',monospace}
 .section-divider .lbl{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .section-divider .ln{flex:1;height:1px;background:var(--line)}
 
+/* ===== TABLET (≤1080px) ===== */
 @media(max-width:1080px){
   .kpis{grid-template-columns:repeat(2,1fr)}
   .g-2,.g-2e,.detail-grid{grid-template-columns:1fr}
-  .pole-grid{grid-template-columns:1fr}
+  .g-3{grid-template-columns:1fr 1fr}
+  .pole-grid{grid-template-columns:1fr 1fr}
   .login-wrap{grid-template-columns:1fr}
   .login-left{display:none}
+  .search{width:180px}
 }
+
+/* ===== MOBILE (≤760px) ===== */
 @media(max-width:760px){
   .shell{grid-template-columns:1fr}
-  .sidebar{position:fixed;left:-260px;z-index:50;width:248px;transition:.2s}
+  .sidebar{position:fixed;left:-260px;z-index:50;width:248px;transition:.22s ease;height:100vh}
   .sidebar.open{left:0}
   .kpis{grid-template-columns:1fr}
   .g-3{grid-template-columns:1fr}
+  .pole-grid{grid-template-columns:1fr}
   .menu-toggle{display:flex!important}
+
+  /* topbar */
+  .topbar{padding:0 14px;gap:10px}
+  .search{display:none}
+  .topbar .crumb{display:none}
+
+  /* content */
+  .content{padding:14px}
+
+  /* public hero */
+  .hero{padding:48px 20px}
+  .hero h1{font-size:32px}
+  .hero .stats{gap:20px;flex-wrap:wrap}
+  .pub-top{padding:0 16px}
+  .pub-top .links{gap:14px;font-size:13px}
+  .poles{padding:32px 16px}
+  .pub-foot{padding:28px 16px}
+
+  /* login full-width */
+  .login-right{padding:24px 16px}
+  .login-card{max-width:100%}
+
+  /* modals */
+  .modal-wrap,.overlay{align-items:flex-end}
+  .modal{border-radius:18px 18px 0 0;max-height:92vh}
+
+  /* buttons: touch-friendly */
+  .btn{min-height:44px;padding:10px 16px}
+  .btn-sm{min-height:36px}
+
+  /* table scroll */
+  .card{overflow:hidden}
+  table{min-width:460px}
+  .card-pad{overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
-.menu-toggle{display:none}
+
+.menu-toggle{display:none;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink);cursor:pointer;flex:none}
+.menu-toggle svg{width:20px;height:20px}
 .backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40}
 .backdrop.show{display:block}
 </style>

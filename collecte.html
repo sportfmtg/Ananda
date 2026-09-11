@@ -132,6 +132,75 @@ th.r,td.r{text-align:right}
 /* progress bar */
 .prog{height:7px;background:var(--line-soft);border-radius:999px;overflow:hidden}
 .prog span{display:block;height:100%;border-radius:999px;transition:.3s}
+
+/* table scroll wrapper */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.card{overflow:hidden} /* ensure tables don't break card border-radius */
+
+/* hamburger toggle (hidden on desktop) */
+.menu-toggle{display:none;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink);cursor:pointer;flex:none}
+.menu-toggle svg{width:20px;height:20px}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:49}
+.backdrop.show{display:block}
+
+/* ===== TABLET (≤1024px) ===== */
+@media(max-width:1024px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .g2,.g3{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  .content{padding:18px}
+}
+
+/* ===== MOBILE (≤768px) ===== */
+@media(max-width:768px){
+  :root{--sidebar:232px}
+
+  /* sidebar becomes off-canvas overlay */
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:-260px;top:0;bottom:0;z-index:50;width:var(--sidebar);transition:left .22s ease;height:100vh}
+  .sidebar.open{left:0}
+
+  /* hamburger visible */
+  .menu-toggle{display:flex}
+
+  /* topbar */
+  .topbar{padding:0 14px;gap:10px}
+  .topbar .crumb{display:none}
+
+  /* content */
+  .content{padding:14px}
+
+  /* kpis: 1 column */
+  .kpis{grid-template-columns:1fr;gap:10px}
+
+  /* grids: stack */
+  .g2,.g3{grid-template-columns:1fr;gap:10px}
+  .frow{grid-template-columns:1fr}
+
+  /* page head */
+  .page-head{flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:14px}
+  .page-head .htitle{font-size:18px}
+
+  /* modal: near full screen */
+  .modal{width:100%;max-width:100%;border-radius:18px 18px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:92vh}
+  .overlay{align-items:flex-end}
+
+  /* month bar: wrap */
+  .month-bar{flex-wrap:wrap;gap:6px}
+
+  /* buttons: full width on page head */
+  .page-head .btn{width:100%;justify-content:center}
+
+  /* btn-sm stays compact */
+  .btn-sm{width:auto}
+
+  /* table: force scroll on mobile */
+  .card table{min-width:520px}
+
+  /* modal-foot: stack buttons */
+  .modal-foot{flex-direction:column-reverse}
+  .modal-foot .btn{width:100%;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -303,7 +372,20 @@ function calcRow(r){
    ROUTER
    ============================================================ */
 let PAGE = 'dashboard';
-function nav(p){PAGE=p;render()}
+function nav(p){PAGE=p;closeSidebar();render()}
+function toggleSidebar(){
+  const sb=document.querySelector('.sidebar');
+  const bd=document.getElementById('backdrop');
+  if(!sb)return;
+  const open=sb.classList.toggle('open');
+  bd&&bd.classList.toggle('show',open);
+}
+function closeSidebar(){
+  const sb=document.querySelector('.sidebar');
+  const bd=document.getElementById('backdrop');
+  sb&&sb.classList.remove('open');
+  bd&&bd.classList.remove('show');
+}
 
 function render(){
   document.getElementById('app').innerHTML = shell();
@@ -325,10 +407,14 @@ function shell(){
   };
   const content = (pages[PAGE]||pageDashboard)();
   return `
+  <div id="backdrop" class="backdrop" onclick="closeSidebar()"></div>
   <div class="shell">
     ${sidebar()}
     <div class="main">
       <div class="topbar">
+        <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
         <h1>${topbarTitle()}</h1>
       </div>
       <div class="content">${content}</div>
